@@ -1,6 +1,14 @@
 from django.db import models
 
 
+class DeviceStatus(models.TextChoices):
+    AVAILABLE = "AVAILABLE"
+    RESERVED ="RESERVED"
+    LEASED = "LEASED"
+    IN_REPAIR = "IN_REPAIR"
+    BROKEN = "BROKEN"
+    NOT_IN_COMPANY = "NOT_IN_COMPANY"
+
 class Category(models.Model):
     name = models.CharField()
     allowed_sub_components = models.ManyToManyField(
@@ -11,11 +19,49 @@ class Category(models.Model):
         return self.name
 
 
+class ParameterTemplate(models.Model):
+    name = models.CharField()
+    unit = models.CharField()
+    allowed_category = models.ForeignKey(Category, on_delete=models.RESTRICT)
+
+    def __str__(self):
+        return self.name
+
+#  only value should be editable
+class Parameter(models.Model):
+    name = models.CharField()
+    unit = models.CharField()
+    value = models.CharField()
+
+    def __str__(self):
+        return self.name
+
+
+class DeviceTemplate(models.Model):
+    name = models.CharField()
+    category = models.ForeignKey(Category, on_delete=models.RESTRICT)
+    mandatory_components = models.ManyToManyField("self", symmetrical=False, blank=True)
+    allowed_components = models.ManyToManyField("self", symmetrical=False, blank=True)
+    mandatory_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True)
+    allowed_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True)
+
+    def __str__(self):
+        return self.name
+
+# on creation select template
+# parameters should be auto filled bye new entries created from Templates in mandatory_parameters
+# components should not be auto filled - instead force user to select existing component or create new explicitly
+#       we dont want an accidental loop or log chain of dependencies to happen
+#  
 class Device(models.Model):
     name = models.CharField()
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    category = models.ForeignKey(Category, on_delete=models.RESTRICT)
     components = models.ManyToManyField("self", symmetrical=False, blank=True)
+    parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True) 
 
+    can_be_leased = models.BooleanField(default=True)
+    can_be_repaired = models.BooleanField(default=True)
+    status = models.TextChoices(DeviceStatus)
     def __str__(self):
         return self.name
 
@@ -25,12 +71,12 @@ class Employee(models.Model):
     hired_date = models.DateField()
     # placeholders
     department = models.CharField()
-    address_info = models.CharField()
 
     def __str__(self):
         return self.name
 
-
+# cascade but device/owner records should not be deleted - just marked unavailable
+#  in case one of they is deleted anyway lease history is not that critical
 class DeviceLease(models.Model):
     device = models.ForeignKey(Device, on_delete=models.CASCADE)
     owner = models.ForeignKey(Employee, on_delete=models.CASCADE)
@@ -40,6 +86,8 @@ class DeviceLease(models.Model):
     title = models.CharField()
 
 
+# cascade but device/owner records should not be deleted - just marked unavailable
+#  in case one of they is deleted anyway repair history is not that critical
 class DeviceRepair(models.Model):
     device = models.ForeignKey(Device, on_delete=models.CASCADE)
     repair_start = models.DateField()
@@ -48,28 +96,21 @@ class DeviceRepair(models.Model):
     title = models.CharField()
 
 
-class DeviceStatus(models.TextChoices):
-    AVAILABLE = "AVAILABLE"
-    LEASED = "LEASED"
-    IN_REPAIR = "IN_REPAIR"
-    BROKEN = "BROKEN"
-    NOT_IN_COMPANY = "NOT_IN_COMPANY"
+# TODO: list of countries
+class Address(models.Model):
+    country = models.CharField()
+    state = models.CharField()
+    city = models.CharField()
+    street = models.CharField()
+    building_no = models.CharField()
+    apartment = models.CharField(blank=True)
+
+    zip_code = models.CharField()
 
 
-class ParameterModel(models.Model):
-    name = models.CharField()
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
-    unit = models.CharField()
-    value = models.CharField()
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
-
-    can_be_leased = models.BooleanField()
-    can_be_repaired = models.BooleanField()
-    status = DeviceStatus
-
-
+# assumed integration with external system - eg available warehouses 
 class DeviceLocation(models.Model):
+    name = models.CharField()
+    address = models.ForeignKey(Address, on_delete=models.RESTRICT)
     device = models.ForeignKey(Device, on_delete=models.CASCADE)
 
-    # assumed integration
-    location = models.CharField()
