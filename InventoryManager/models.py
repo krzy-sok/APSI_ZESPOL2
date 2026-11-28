@@ -9,6 +9,7 @@ class DeviceStatus(models.TextChoices):
     BROKEN = "BROKEN"
     NOT_IN_COMPANY = "NOT_IN_COMPANY"
 
+
 class Category(models.Model):
     name = models.CharField()
     allowed_sub_components = models.ManyToManyField(
@@ -22,15 +23,16 @@ class Category(models.Model):
 class ParameterTemplate(models.Model):
     name = models.CharField()
     unit = models.CharField()
-    allowed_category = models.ForeignKey(Category, on_delete=models.RESTRICT)
+  
+    allowed_category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
+    # archiving unused templates - temporary unavailability
+    is_active = models.BooleanField(default=True)
     def __str__(self):
         return self.name
 
-#  only value should be editable
 class Parameter(models.Model):
-    name = models.CharField()
-    unit = models.CharField()
+    template = models.ForeignKey(ParameterTemplate, on_delete=models.PROTECT)
     value = models.CharField()
 
     def __str__(self):
@@ -39,23 +41,33 @@ class Parameter(models.Model):
 
 class DeviceTemplate(models.Model):
     name = models.CharField()
-    category = models.ForeignKey(Category, on_delete=models.RESTRICT)
+    category = models.ForeignKey(Category, on_delete=models.PROTECT)
     mandatory_components = models.ManyToManyField("self", symmetrical=False, blank=True)
     allowed_components = models.ManyToManyField("self", symmetrical=False, blank=True)
     mandatory_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True)
     allowed_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True)
 
+    # archiving unused templates - temporary unavailability
+    is_active = models.BooleanField(default=True)
     def __str__(self):
         return self.name
 
 # on creation select template
-# parameters should be auto filled bye new entries created from Templates in mandatory_parameters
+# parameters should be auto filled by new entries created from Templates in mandatory_parameters
 # components should not be auto filled - instead force user to select existing component or create new explicitly
 #       we dont want an accidental loop or log chain of dependencies to happen
 #  
 class Device(models.Model):
     name = models.CharField()
-    category = models.ForeignKey(Category, on_delete=models.RESTRICT)
+    category = models.ForeignKey(Category, on_delete=models.PROTECT)
+    # for keeping track of mandatory components/ parameters
+    # good: 
+    #   - allows checking for PROTECTed elements during editing
+    #   - normalization
+    # bad?:
+    #   - susceptible to template changes
+    template = models.ForeignKey(DeviceTemplate, on_delete=models.PROTECT)
+ 
     components = models.ManyToManyField("self", symmetrical=False, blank=True)
     parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True) 
 
