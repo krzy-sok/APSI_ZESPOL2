@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.constraints import CheckConstraint, UniqueConstraint
 
 
 class DeviceStatus(models.TextChoices):
@@ -77,37 +78,6 @@ class Device(models.Model):
     def __str__(self):
         return self.name
 
-
-class Employee(models.Model):
-    name = models.CharField()
-    hired_date = models.DateField()
-    # placeholders
-    department = models.CharField()
-
-    def __str__(self):
-        return self.name
-
-# cascade but device/owner records should not be deleted - just marked unavailable
-#  in case one of they is deleted anyway lease history is not that critical
-class DeviceLease(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
-    owner = models.ForeignKey(Employee, on_delete=models.CASCADE)
-    lease_start = models.DateField()
-    lease_end = models.DateField()
-    description = models.CharField()
-    title = models.CharField()
-
-
-# cascade but device/owner records should not be deleted - just marked unavailable
-#  in case one of they is deleted anyway repair history is not that critical
-class DeviceRepair(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
-    repair_start = models.DateField()
-    repair_end = models.DateField()
-    description = models.CharField()
-    title = models.CharField()
-
-
 # TODO: list of countries
 class Address(models.Model):
     country = models.CharField()
@@ -123,6 +93,68 @@ class Address(models.Model):
 # assumed integration with external system - eg available warehouses 
 class DeviceLocation(models.Model):
     name = models.CharField()
-    address = models.ForeignKey(Address, on_delete=models.RESTRICT)
+    address = models.ForeignKey(Address, on_delete=models.PROTECT)
     device = models.ForeignKey(Device, on_delete=models.CASCADE)
+
+
+# mock - assumed integration with hr system
+class Employee(models.Model):
+    name = models.CharField()
+    hired_date = models.DateField()
+    department = models.CharField()
+
+    work_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
+    living_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
+
+    def __str__(self):
+        return self.name
+
+
+# mock - assumed integration with associated partners system
+class Company(models.Model):
+    name = models.CharField()
+
+    address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
+
+    def __str__(self):
+        return self.name
+
+
+# cascade but device/owner records should not be deleted - just marked unavailable
+#  in case one of they is deleted anyway lease history is not that critical
+class DeviceLease(models.Model):
+    device = models.ForeignKey(Device, on_delete=models.CASCADE)
+
+    lessee_employee = models.ForeignKey(Employee, on_delete=models.PROTECT)
+    lessee_company = models.ForeignKey(Company, on_delete=models.PROTECT)
+
+    lease_start = models.DateField()
+    lease_end = models.DateField()
+    description = models.CharField()
+    title = models.CharField()
+
+    class Meta:
+        constraints = [
+            # Enforce that EXACTLY ONE lessee is set
+            CheckConstraint(
+                condition=(
+                    Q(lessee_employee__isnull=False, lessee_company__isnull=True)
+                    | Q(lessee_employee__isnull=True, lessee_company__isnull=False)
+                ),
+                name="device_lease_exactly_one_lessee",
+            ),
+        ]
+
+
+# cascade but device/owner records should not be deleted - just marked unavailable
+#  in case one of they is deleted anyway repair history is not that critical
+class DeviceRepair(models.Model):
+    device = models.ForeignKey(Device, on_delete=models.CASCADE)
+    repair_start = models.DateField()
+    repair_end = models.DateField()
+    description = models.CharField()
+    title = models.CharField()
+
+
+
 
