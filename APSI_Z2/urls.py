@@ -17,13 +17,13 @@ Including another URLconf
 
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path, include
+from django.urls import include, path
 
 from InventoryManager import views
 
 urlpatterns = [
     path("", views.index, name="home"),
-    path('schema-viewer/', include('schema_viewer.urls')),
+    path("schema-viewer/", include("schema_viewer.urls")),
     path("admin/", admin.site.urls),
     path(
         "user/login/",

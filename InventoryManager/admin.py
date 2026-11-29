@@ -2,14 +2,14 @@ from django.contrib import admin
 
 from .models import (
     Category,
-    DeviceTemplate,
     Device,
     DeviceLease,
     DeviceLocation,
     DeviceRepair,
+    DeviceTemplate,
     Employee,
-    ParameterTemplate,
     Parameter,
+    ParameterTemplate,
 )
 
 # Register your models here.

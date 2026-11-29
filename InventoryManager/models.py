@@ -1,11 +1,11 @@
 from django.db import models
-from django.db.models.constraints import CheckConstraint
 from django.db.models import Q
+from django.db.models.constraints import CheckConstraint
 
 
 class DeviceStatus(models.TextChoices):
     AVAILABLE = "AVAILABLE"
-    RESERVED ="RESERVED"
+    RESERVED = "RESERVED"
     LEASED = "LEASED"
     IN_REPAIR = "IN_REPAIR"
     BROKEN = "BROKEN"
@@ -14,6 +14,7 @@ class DeviceStatus(models.TextChoices):
 
 class Category(models.Model):
     name = models.CharField()
+
     def __str__(self):
         return self.name
 
@@ -21,13 +22,15 @@ class Category(models.Model):
 class ParameterTemplate(models.Model):
     name = models.CharField()
     unit = models.CharField()
-  
+
     allowed_category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
     # archiving unused templates - temporary unavailability
     is_active = models.BooleanField(default=True)
+
     def __str__(self):
         return self.name
+
 
 class Parameter(models.Model):
     template = models.ForeignKey(ParameterTemplate, on_delete=models.PROTECT)
@@ -40,34 +43,56 @@ class Parameter(models.Model):
 class DeviceTemplate(models.Model):
     name = models.CharField()
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
-    mandatory_components = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="template_mandatory_components")
-    allowed_components = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="template_allowed_components")
-    mandatory_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True, related_name="template_mandatory_parameters")
-    allowed_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True, related_name="template_allowed_parameters")
+    mandatory_components = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="template_mandatory_components",
+    )
+    allowed_components = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="template_allowed_components",
+    )
+    mandatory_parameters = models.ManyToManyField(
+        ParameterTemplate,
+        symmetrical=False,
+        blank=True,
+        related_name="template_mandatory_parameters",
+    )
+    allowed_parameters = models.ManyToManyField(
+        ParameterTemplate,
+        symmetrical=False,
+        blank=True,
+        related_name="template_allowed_parameters",
+    )
 
     # archiving unused templates - temporary unavailability
     is_active = models.BooleanField(default=True)
+
     def __str__(self):
         return self.name
+
 
 # on creation select template
 # parameters should be auto filled by new entries created from Templates in mandatory_parameters
 # components should not be auto filled - instead force user to select existing component or create new explicitly
 #       we dont want an accidental loop or log chain of dependencies to happen
-#  
+#
 class Device(models.Model):
     name = models.CharField()
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
     # for keeping track of mandatory components/ parameters
-    # good: 
+    # good:
     #   - allows checking for PROTECTed elements during editing
     #   - normalization
     # bad?:
     #   - susceptible to template changes
     template = models.ForeignKey(DeviceTemplate, on_delete=models.PROTECT)
- 
+
     components = models.ManyToManyField("self", symmetrical=False, blank=True)
-    parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True) 
+    parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True)
 
     can_be_leased = models.BooleanField(default=True)
     can_be_repaired = models.BooleanField(default=True)
@@ -76,8 +101,10 @@ class Device(models.Model):
         choices=DeviceStatus.choices,
         default=DeviceStatus.AVAILABLE,
     )
+
     def __str__(self):
         return self.name
+
 
 # TODO: list of countries
 class Address(models.Model):
@@ -91,7 +118,7 @@ class Address(models.Model):
     zip_code = models.CharField()
 
 
-# assumed integration with external system - eg available warehouses 
+# assumed integration with external system - eg available warehouses
 class DeviceLocation(models.Model):
     name = models.CharField()
     address = models.ForeignKey(Address, on_delete=models.PROTECT)
@@ -104,8 +131,12 @@ class Employee(models.Model):
     hired_date = models.DateField()
     department = models.CharField()
 
-    work_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True, related_name="emp_work_address")
-    living_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True, related_name="emp_living_address")
+    work_address = models.ForeignKey(
+        Address, on_delete=models.SET_NULL, null=True, related_name="emp_work_address"
+    )
+    living_address = models.ForeignKey(
+        Address, on_delete=models.SET_NULL, null=True, related_name="emp_living_address"
+    )
 
     def __str__(self):
         return self.name
@@ -155,7 +186,3 @@ class DeviceRepair(models.Model):
     repair_end = models.DateField()
     description = models.CharField()
     title = models.CharField()
-
-
-
-
