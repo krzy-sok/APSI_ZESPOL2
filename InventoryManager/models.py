@@ -1,5 +1,6 @@
 from django.db import models
-from django.db.models.constraints import CheckConstraint, UniqueConstraint
+from django.db.models.constraints import CheckConstraint
+from django.db.models import Q
 
 
 class DeviceStatus(models.TextChoices):
@@ -43,10 +44,10 @@ class Parameter(models.Model):
 class DeviceTemplate(models.Model):
     name = models.CharField()
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
-    mandatory_components = models.ManyToManyField("self", symmetrical=False, blank=True)
-    allowed_components = models.ManyToManyField("self", symmetrical=False, blank=True)
-    mandatory_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True)
-    allowed_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True)
+    mandatory_components = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="template_mandatory_components")
+    allowed_components = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="template_allowed_components")
+    mandatory_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True, related_name="template_mandatory_parameters")
+    allowed_parameters = models.ManyToManyField(ParameterTemplate, symmetrical=False, blank=True, related_name="template_allowed_parameters")
 
     # archiving unused templates - temporary unavailability
     is_active = models.BooleanField(default=True)
@@ -74,7 +75,11 @@ class Device(models.Model):
 
     can_be_leased = models.BooleanField(default=True)
     can_be_repaired = models.BooleanField(default=True)
-    status = models.TextChoices(DeviceStatus)
+    status = models.CharField(
+        max_length=20,
+        choices=DeviceStatus.choices,
+        default=DeviceStatus.AVAILABLE,
+    )
     def __str__(self):
         return self.name
 
@@ -103,8 +108,8 @@ class Employee(models.Model):
     hired_date = models.DateField()
     department = models.CharField()
 
-    work_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
-    living_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
+    work_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True, related_name="emp_work_address")
+    living_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True, related_name="emp_living_address")
 
     def __str__(self):
         return self.name
