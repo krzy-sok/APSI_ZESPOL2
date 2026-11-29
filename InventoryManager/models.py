@@ -14,10 +14,6 @@ class DeviceStatus(models.TextChoices):
 
 class Category(models.Model):
     name = models.CharField()
-    allowed_sub_components = models.ManyToManyField(
-        "self", symmetrical=False, blank=True
-    )
-
     def __str__(self):
         return self.name
 
