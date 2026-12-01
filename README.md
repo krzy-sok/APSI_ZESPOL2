@@ -34,3 +34,6 @@ Automatyczne poprawki: `uv run ruff check --fix .` oraz `uv run ruff format .`.
 ## Poradniki:
 - https://www.youtube.com/playlist?list=PL0Zuz27SZ-6NamGNr7dEqzNFEcZ_FAUVX
 - https://docs.djangoproject.com/en/6.1/intro/tutorial01/
+### Dynamiczne formularze 
+- https://www.youtube.com/watch?v=s3T-w2jhDHE
+- https://www.youtube.com/watch?v=KVq_DjIfnBo
