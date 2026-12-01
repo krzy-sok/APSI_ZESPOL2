@@ -14,14 +14,27 @@ class DeviceStatus(models.TextChoices):
 
 class Category(models.Model):
     name = models.CharField()
+    description = models.CharField()
 
     def __str__(self):
         return self.name
 
+# html input types
+class ParameterType(models.TextChoices):
+    TEXT = "text"
+    NUMBER = "number"
+
 
 class ParameterTemplate(models.Model):
     name = models.CharField()
+    description = models.CharField()
     unit = models.CharField()
+    #  control 
+    parameter_type = models.CharField(
+        choices=ParameterType.choices,
+        default=ParameterType.NUMBER
+    )
+    # todo: value validator? 
 
     allowed_category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
@@ -34,6 +47,8 @@ class ParameterTemplate(models.Model):
 
 class Parameter(models.Model):
     template = models.ForeignKey(ParameterTemplate, on_delete=models.PROTECT)
+    # todo: value as float? as separate entity? 
+    #  software can be a "device" in this task - software semantic versioning is best suited as str
     value = models.CharField()
 
     def __str__(self):
@@ -42,6 +57,9 @@ class Parameter(models.Model):
 
 class DeviceTemplate(models.Model):
     name = models.CharField()
+    description = models.CharField()
+    # todo make from other template - tree struct
+    #       if so add sealed prop - should ti prohibit making a child 
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
     mandatory_components = models.ManyToManyField(
         "self",
@@ -82,6 +100,7 @@ class DeviceTemplate(models.Model):
 #
 class Device(models.Model):
     name = models.CharField()
+    description = models.CharField()
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
     # for keeping track of mandatory components/ parameters
     # good:
@@ -106,7 +125,6 @@ class Device(models.Model):
         return self.name
 
 
-# TODO: list of countries
 class Address(models.Model):
     country = models.CharField()
     state = models.CharField()
@@ -122,7 +140,7 @@ class Address(models.Model):
 class DeviceLocation(models.Model):
     name = models.CharField()
     address = models.ForeignKey(Address, on_delete=models.PROTECT)
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
 
 
 # mock - assumed integration with hr system
@@ -152,10 +170,8 @@ class Company(models.Model):
         return self.name
 
 
-# cascade but device/owner records should not be deleted - just marked unavailable
-#  in case one of they is deleted anyway lease history is not that critical
 class DeviceLease(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
 
     lessee_employee = models.ForeignKey(Employee, on_delete=models.PROTECT)
     lessee_company = models.ForeignKey(Company, on_delete=models.PROTECT)
@@ -178,10 +194,8 @@ class DeviceLease(models.Model):
         ]
 
 
-# cascade but device/owner records should not be deleted - just marked unavailable
-#  in case one of they is deleted anyway repair history is not that critical
 class DeviceRepair(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
     repair_start = models.DateField()
     repair_end = models.DateField()
     description = models.CharField()
