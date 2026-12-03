@@ -75,29 +75,14 @@ class DeviceListForm(forms.Form):
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "allowed_sub_components"]
+        fields = ["name"]
         labels = {
             "name": "Nazwa",
-            "allowed_sub_components": "Dozwolone kategorie komponentów",
         }
         widgets = {
             "allowed_sub_components": forms.CheckboxSelectMultiple(),
         }
 
-    def clean_allowed_sub_components(self):
-        allowed = self.cleaned_data["allowed_sub_components"]
-        if self.instance.pk:
-            used_category_ids = set(
-                Device.objects.filter(
-                    category=self.instance, components__isnull=False
-                ).values_list("components__category_id", flat=True)
-            )
-            if used_category_ids - set(allowed.values_list("pk", flat=True)):
-                raise forms.ValidationError(
-                    "Nie można wyłączyć kategorii komponentów używanych już "
-                    "w urządzeniach. Najpierw odłącz te komponenty."
-                )
-        return allowed
 
 
 class DeviceComponentChoiceField(forms.ModelMultipleChoiceField):

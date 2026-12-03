@@ -6,17 +6,21 @@ from .models import (
     DeviceLease,
     DeviceLocation,
     DeviceRepair,
+    DeviceTemplate,
     Employee,
-    ParameterModel,
+    Parameter,
+    ParameterTemplate,
 )
 
 # Register your models here.
 admin.site.register(Category)
 admin.site.register(Employee)
 admin.site.register(Device)
+admin.site.register(DeviceTemplate)
 
 admin.site.register(DeviceLease)
 admin.site.register(DeviceRepair)
-admin.site.register(ParameterModel)
+admin.site.register(ParameterTemplate)
+admin.site.register(Parameter)
 
 admin.site.register(DeviceLocation)

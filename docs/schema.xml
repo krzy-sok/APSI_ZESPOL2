@@ -1,0 +1,118 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.130.0 Chrome/148.0.7778.280 Electron/42.6.0 Safari/537.36">
+  <diagram name="schema" id="diagram1">
+    <mxGraphModel dx="1178" dy="603" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="InventoryManager_parametertemplate.allowed_category_id" edge="1" parent="1" source="InventoryManager_category" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_parametertemplate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_parameter.template_id" edge="1" parent="1" source="InventoryManager_parametertemplate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_parameter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicetemplate.category_id" edge="1" parent="1" source="InventoryManager_category" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicetemplate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_device.category_id" edge="1" parent="1" source="InventoryManager_category" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;entryX=0.006;entryY=0.674;entryDx=0;entryDy=0;entryPerimeter=0;" target="InventoryManager_device">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="512" y="406.1" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="InventoryManager_device.template_id" edge="1" parent="1" source="InventoryManager_devicetemplate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_device">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelocation.address_id" edge="1" parent="1" source="InventoryManager_address" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicelocation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelocation.device_id" edge="1" parent="1" source="InventoryManager_device" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicelocation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_employee.work_address_id" edge="1" parent="1" source="InventoryManager_address" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_employee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_employee.living_address_id" edge="1" parent="1" source="InventoryManager_address" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_employee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_company.address_id" edge="1" parent="1" source="InventoryManager_address" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_company">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelease.device_id" edge="1" parent="1" source="InventoryManager_device" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicelease">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelease.lessee_employee_id" edge="1" parent="1" source="InventoryManager_employee" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicelease">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelease.lessee_company_id" edge="1" parent="1" source="InventoryManager_company" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicelease">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicerepair.device_id" edge="1" parent="1" source="InventoryManager_device" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;endFill=0;curved=1;" target="InventoryManager_devicerepair">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_category" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_category&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="54" width="161.328125" x="395.32" y="473" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_parametertemplate" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_parametertemplate&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;unit&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;allowed_category_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;is_active&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;boolean&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="108" width="215.9765625" x="368" y="552" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_parameter" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_parameter&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;template_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;value&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="72" width="169.98046875" x="693" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicetemplate" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_devicetemplate&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;category_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;is_active&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;boolean&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="90" width="195.99609375" x="167" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_device" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_device&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;category_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;template_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;can_be_leased&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;boolean&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;can_be_repaired&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;boolean&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;status&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar(20)&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="144" width="166.66015625" x="564" y="309" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_address" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_address&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;country&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;state&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;city&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;street&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;building_no&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;apartment&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;zip_code&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="162" width="157.98828125" x="1274" y="449" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelocation" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_devicelocation&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;address_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;device_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="90" width="191.328125" x="890" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_employee" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_employee&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;hired_date&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;date&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;department&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;work_address_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;living_address_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="126" width="167.32421875" x="1111" y="259" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_company" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_company&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;name&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;address_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="72" width="163.984375" x="1271" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicelease" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_devicelease&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;device_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;lessee_employee_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;lessee_company_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;lease_start&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;date&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;lease_end&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;date&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;description&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;title&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="162" width="178.671875" x="831" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="InventoryManager_devicerepair" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor=none;shadow=1;fontFamily=Arial;" value="&lt;div align=&quot;center&quot; style=&quot;font-size: 12px;box-sizing:border-box;width:100%;background:#fed9a6;color:#000;padding:2px;&quot;&gt;InventoryManager_devicerepair&lt;/div&gt;&lt;table style=&quot;width:100%;font-size: 12px&quot; cellpadding=&quot;2&quot; cellspacing=&quot;0&quot;&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;device_id&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;bigint&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;repair_start&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;date&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;repair_end&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;date&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;description&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;font-size: 12px&quot;&gt;&lt;td&gt;title&lt;/td&gt;&lt;td style=&quot;color:#666&quot;&gt;varchar&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="126" width="180.64453125" x="557.01" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="L-mId12S27a7I95y2NNM-1" edge="1" parent="1" source="InventoryManager_parameter" style="endArrow=ERmany;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=ERmany;startFill=0;endFill=0;curved=1;curveGeometry=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1.002;entryY=0.799;entryDx=0;entryDy=0;entryPerimeter=0;" target="InventoryManager_device" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="777.99" y="436" />
+            </Array>
+            <mxPoint x="776" y="507" as="sourcePoint" />
+            <mxPoint x="826" y="457" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="L-mId12S27a7I95y2NNM-2" edge="1" parent="1" source="InventoryManager_device" style="endArrow=ERmany;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endFill=0;startArrow=ERmany;startFill=0;curved=1;curveGeometry=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;" target="InventoryManager_device" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="605.7" y="505.3" />
+              <mxPoint x="689" y="505.3" />
+            </Array>
+            <mxPoint x="657" y="538" as="sourcePoint" />
+            <mxPoint x="707" y="488" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="L-mId12S27a7I95y2NNM-3" edge="1" parent="1" source="InventoryManager_devicetemplate" style="endArrow=ERmany;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endFill=0;startArrow=ERmany;startFill=0;curved=1;curveGeometry=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="InventoryManager_devicetemplate" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.0762" as="geometry">
+            <Array as="points">
+              <mxPoint x="216" y="272" />
+              <mxPoint x="314" y="272" />
+            </Array>
+            <mxPoint x="422.99999999999994" y="174" as="sourcePoint" />
+            <mxPoint x="512" y="172" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
