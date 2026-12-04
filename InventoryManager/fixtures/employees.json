@@ -1,0 +1,192 @@
+[
+  {
+    "model": "InventoryManager.address",
+    "pk": 1,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Służbowa Przykładowa",
+      "building_no": "3",
+      "apartment": "",
+      "zip_code": "00-001"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 2,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Służbowa Przykładowa",
+      "building_no": "6",
+      "apartment": "",
+      "zip_code": "00-002"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 3,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Służbowa Przykładowa",
+      "building_no": "9",
+      "apartment": "",
+      "zip_code": "00-003"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 4,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Służbowa Przykładowa",
+      "building_no": "12",
+      "apartment": "",
+      "zip_code": "00-004"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 5,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Służbowa Przykładowa",
+      "building_no": "15",
+      "apartment": "",
+      "zip_code": "00-005"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 6,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Domowa Przykładowa",
+      "building_no": "4",
+      "apartment": "1",
+      "zip_code": "00-001"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 7,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Domowa Przykładowa",
+      "building_no": "7",
+      "apartment": "2",
+      "zip_code": "00-002"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 8,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Domowa Przykładowa",
+      "building_no": "10",
+      "apartment": "3",
+      "zip_code": "00-003"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 9,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Domowa Przykładowa",
+      "building_no": "13",
+      "apartment": "4",
+      "zip_code": "00-004"
+    }
+  },
+  {
+    "model": "InventoryManager.address",
+    "pk": 10,
+    "fields": {
+      "country": "Polska",
+      "state": "Mazowieckie",
+      "city": "Miasto Testowe",
+      "street": "ul. Domowa Przykładowa",
+      "building_no": "16",
+      "apartment": "5",
+      "zip_code": "00-005"
+    }
+  },
+  {
+    "model": "InventoryManager.employee",
+    "pk": 1,
+    "fields": {
+      "name": "Anna Przykładowa",
+      "hired_date": "2019-03-01",
+      "department": "IT",
+      "account": null,
+      "work_address": 1,
+      "living_address": 6
+    }
+  },
+  {
+    "model": "InventoryManager.employee",
+    "pk": 2,
+    "fields": {
+      "name": "Bartosz Testowy",
+      "hired_date": "2020-06-15",
+      "department": "Księgowość",
+      "account": null,
+      "work_address": 2,
+      "living_address": 7
+    }
+  },
+  {
+    "model": "InventoryManager.employee",
+    "pk": 3,
+    "fields": {
+      "name": "Celina Fikcyjna",
+      "hired_date": "2021-09-01",
+      "department": "HR",
+      "account": null,
+      "work_address": 3,
+      "living_address": 8
+    }
+  },
+  {
+    "model": "InventoryManager.employee",
+    "pk": 4,
+    "fields": {
+      "name": "Dariusz Demonstracyjny",
+      "hired_date": "2018-01-10",
+      "department": "Logistyka",
+      "account": null,
+      "work_address": 4,
+      "living_address": 9
+    }
+  },
+  {
+    "model": "InventoryManager.employee",
+    "pk": 5,
+    "fields": {
+      "name": "Ewa Wymyślona",
+      "hired_date": "2022-02-21",
+      "department": "IT",
+      "account": null,
+      "work_address": 5,
+      "living_address": 10
+    }
+  }
+]
