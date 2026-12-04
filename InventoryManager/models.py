@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.constraints import CheckConstraint
@@ -148,6 +149,15 @@ class Employee(models.Model):
     name = models.CharField()
     hired_date = models.DateField()
     department = models.CharField()
+
+    # optional login account; set by an admin
+    account = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employee",
+    )
 
     work_address = models.ForeignKey(
         Address, on_delete=models.SET_NULL, null=True, related_name="emp_work_address"

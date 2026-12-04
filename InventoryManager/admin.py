@@ -14,7 +14,6 @@ from .models import (
 
 # Register your models here.
 admin.site.register(Category)
-admin.site.register(Employee)
 admin.site.register(Device)
 admin.site.register(DeviceTemplate)
 
@@ -24,3 +23,11 @@ admin.site.register(ParameterTemplate)
 admin.site.register(Parameter)
 
 admin.site.register(DeviceLocation)
+
+
+@admin.register(Employee)
+class EmployeeAdmin(admin.ModelAdmin):
+    list_display = ("name", "department", "account")
+    search_fields = ("name", "department")
+    autocomplete_fields = ("account",)
+    list_select_related = ("account",)
