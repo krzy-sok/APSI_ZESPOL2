@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Count
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -16,7 +17,7 @@ from .forms import (
     DeviceListForm,
     DeviceReportForm,
 )
-from .models import Category, Device, DeviceLease
+from .models import Category, Device, DeviceLease, DeviceReport, DeviceReportStatus
 
 
 @login_required
@@ -277,6 +278,18 @@ def my_devices(request):
             if lease.device_id not in seen:
                 seen.add(lease.device_id)
                 leases.append(lease)
+        # Open reports of this employee per device: one query for the whole page.
+        open_counts = dict(
+            DeviceReport.objects.filter(
+                reporter=employee,
+                status=DeviceReportStatus.OPEN,
+                device_id__in=seen,
+            )
+            .values_list("device_id")
+            .annotate(n=Count("pk"))
+        )
+        for lease in leases:
+            lease.open_reports = open_counts.get(lease.device_id, 0)
     return render(
         request,
         "devices/my_devices.html",

@@ -2,12 +2,14 @@ import datetime
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
 from InventoryManager.access import employee_for
-from InventoryManager.models import Device
+from InventoryManager.models import Device, DeviceReport, DeviceReportStatus
 
 from .helpers import make_category, make_company, make_device, make_employee, make_lease
 
@@ -175,3 +177,58 @@ class NavigationTests(TestCase):
     def test_link_not_visible_on_login_page(self):
         response = self.client.get(reverse("login"))
         self.assertNotContains(response, "Mój sprzęt")
+
+
+class OpenReportCountTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("jan", password="x")
+        cls.emp = make_employee(account=cls.user)
+        cls.other = make_employee()
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def report(self, device, employee, status=DeviceReportStatus.OPEN):
+        return DeviceReport.objects.create(
+            device=device,
+            reporter=employee,
+            title="t",
+            description="d",
+            status=status,
+        )
+
+    def test_counts_only_own_open_reports(self):
+        device = make_device("Laptop")
+        make_lease(device=device, employee=self.emp)
+        self.report(device, self.emp)
+        self.report(device, self.emp)
+        self.report(device, self.emp, DeviceReportStatus.CLOSED)
+        self.report(device, self.other)
+        response = self.client.get(reverse("my_devices"))
+        self.assertContains(response, "<td>2</td>", html=True)
+        self.assertNotContains(response, "<td>—</td>", html=True)
+
+    def test_dash_when_no_open_reports(self):
+        device = make_device("Laptop")
+        make_lease(device=device, employee=self.emp)
+        self.report(device, self.emp, DeviceReportStatus.CLOSED)
+        self.report(device, self.other)
+        response = self.client.get(reverse("my_devices"))
+        self.assertContains(response, "Otwarte zgłoszenia")
+        self.assertContains(response, "<td>—</td>", html=True)
+
+    def test_query_count_independent_of_device_count(self):
+        def make_devices(n):
+            for _ in range(n):
+                device = make_device()
+                make_lease(device=device, employee=self.emp)
+                self.report(device, self.emp)
+
+        make_devices(1)
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(reverse("my_devices"))
+        make_devices(2)
+        with CaptureQueriesContext(connection) as three:
+            self.client.get(reverse("my_devices"))
+        self.assertEqual(len(one), len(three))
