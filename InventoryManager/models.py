@@ -38,6 +38,7 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+
 # html input types
 class ParameterType(models.TextChoices):
     TEXT = "text"
@@ -239,3 +240,29 @@ class DeviceRepair(models.Model):
     repair_end = models.DateField()
     description = models.CharField()
     title = models.CharField()
+
+
+class DeviceReportStatus(models.TextChoices):
+    OPEN = "OPEN", "Otwarte"
+    CLOSED = "CLOSED", "Zamknięte"
+
+
+class DeviceReport(models.Model):
+    """Zgłoszenie: an Employee reports a problem with a leased Device.
+
+    Does not change Device.status and does not create a DeviceRepair.
+    """
+
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
+    reporter = models.ForeignKey(Employee, on_delete=models.PROTECT)
+    title = models.CharField("Tytuł", max_length=200)
+    description = models.TextField("Opis problemu")
+    status = models.CharField(
+        max_length=10,
+        choices=DeviceReportStatus.choices,
+        default=DeviceReportStatus.OPEN,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title

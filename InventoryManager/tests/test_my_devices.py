@@ -135,7 +135,9 @@ class MyDevicesViewTests(TestCase):
         make_lease(device=device, employee=self.emp)
         make_lease(device=device, employee=self.emp)
         self.assertContains(
-            self.get(), reverse("device_detail", args=[device.pk]), count=1
+            self.get(),
+            f'href="{reverse("device_detail", args=[device.pk])}"',
+            count=1,
         )
 
     def test_sorted_by_name_case_insensitive(self):

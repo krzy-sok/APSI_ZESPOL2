@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Category, Device
+from .models import Category, Device, DeviceReport
 
 PAGE_SIZE_CHOICES = [(size, str(size)) for size in (10, 25, 50, 100)]
 
@@ -167,3 +167,11 @@ class DeviceForm(forms.ModelForm):
                     )
                     pending = {pk for pk in descendants if pk is not None} - visited
         return cleaned_data
+
+
+class DeviceReportForm(forms.ModelForm):
+    """Only title and description come from the user; the view sets the rest."""
+
+    class Meta:
+        model = DeviceReport
+        fields = ["title", "description"]

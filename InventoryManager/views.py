@@ -9,7 +9,13 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .access import employee_for
-from .forms import CategoryForm, CategoryListForm, DeviceForm, DeviceListForm
+from .forms import (
+    CategoryForm,
+    CategoryListForm,
+    DeviceForm,
+    DeviceListForm,
+    DeviceReportForm,
+)
 from .models import Category, Device, DeviceLease
 
 
@@ -276,3 +282,25 @@ def my_devices(request):
         "devices/my_devices.html",
         {"employee": employee, "leases": leases},
     )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def report_device_problem(request, pk):
+    employee = employee_for(request.user)
+    # 404 for everything but a device currently leased to this employee
+    device = get_object_or_404(Device.objects.leased_to(employee), pk=pk)
+    if request.method == "POST":
+        form = DeviceReportForm(request.POST)
+        if form.is_valid():
+            report = form.save(commit=False)
+            report.device = device
+            report.reporter = employee
+            report.save()
+            messages.success(
+                request, f"Zgłoszono problem z urządzeniem „{device.name}”."
+            )
+            return redirect("my_devices")
+    else:
+        form = DeviceReportForm()
+    return render(request, "devices/report_form.html", {"form": form, "device": device})

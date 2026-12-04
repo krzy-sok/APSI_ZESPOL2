@@ -17,6 +17,7 @@
             <th>Przydział od</th>
             <th>Przydział do</th>
             <th>Tytuł przydziału</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -27,6 +28,7 @@
             <td>{{ lease.lease_start|date:"Y-m-d" }}</td>
             <td>{{ lease.lease_end|date:"Y-m-d" }}</td>
             <td>{{ lease.title }}</td>
+            <td><a href="{% url 'report_device_problem' lease.device.pk %}">Zgłoś problem</a></td>
         </tr>
         {% endfor %}
     </tbody>

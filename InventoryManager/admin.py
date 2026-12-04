@@ -6,6 +6,7 @@ from .models import (
     DeviceLease,
     DeviceLocation,
     DeviceRepair,
+    DeviceReport,
     DeviceTemplate,
     Employee,
     Parameter,
@@ -31,3 +32,11 @@ class EmployeeAdmin(admin.ModelAdmin):
     search_fields = ("name", "department")
     autocomplete_fields = ("account",)
     list_select_related = ("account",)
+
+
+@admin.register(DeviceReport)
+class DeviceReportAdmin(admin.ModelAdmin):
+    list_display = ("title", "device", "reporter", "status", "created_at")
+    list_filter = ("status",)
+    search_fields = ("title", "device__name", "reporter__name")
+    list_select_related = ("device", "reporter")
