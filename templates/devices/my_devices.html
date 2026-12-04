@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+
+{% block title %}Mój sprzęt — Rejestr zasobów{% endblock %}
+
+{% block content %}
+<h1>Mój sprzęt</h1>
+{% if employee is None %}
+<p>Twoje konto nie jest powiązane z pracownikiem. Skontaktuj się z administratorem.</p>
+{% elif not leases %}
+<p>Nie masz obecnie przydzielonego sprzętu.</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Nazwa</th>
+            <th>Kategoria</th>
+            <th>Przydział od</th>
+            <th>Przydział do</th>
+            <th>Tytuł przydziału</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for lease in leases %}
+        <tr>
+            <td><a href="{% url 'device_detail' lease.device.pk %}">{{ lease.device.name }}</a></td>
+            <td>{{ lease.device.category.name }}</td>
+            <td>{{ lease.lease_start|date:"Y-m-d" }}</td>
+            <td>{{ lease.lease_end|date:"Y-m-d" }}</td>
+            <td>{{ lease.title }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

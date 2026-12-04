@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.constraints import CheckConstraint
+from django.utils import timezone
 
 
 class DeviceStatus(models.TextChoices):
@@ -11,6 +12,23 @@ class DeviceStatus(models.TextChoices):
     IN_REPAIR = "IN_REPAIR"
     BROKEN = "BROKEN"
     NOT_IN_COMPANY = "NOT_IN_COMPANY"
+
+
+class DeviceQuerySet(models.QuerySet):
+    def leased_to(self, employee, on=None):
+        """Devices with a lease to `employee` that covers the day `on`.
+
+        `on` defaults to today (local date). All conditions apply to the same
+        lease, and each device appears once. Company leases never match.
+        """
+        if employee is None:
+            return self.none()
+        on = on or timezone.localdate()
+        return self.filter(
+            devicelease__lessee_employee=employee,
+            devicelease__lease_start__lte=on,
+            devicelease__lease_end__gte=on,
+        ).distinct()
 
 
 class Category(models.Model):
@@ -113,6 +131,8 @@ class Device(models.Model):
 
     components = models.ManyToManyField("self", symmetrical=False, blank=True)
     parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True)
+
+    objects = DeviceQuerySet.as_manager()
 
     can_be_leased = models.BooleanField(default=True)
     can_be_repaired = models.BooleanField(default=True)

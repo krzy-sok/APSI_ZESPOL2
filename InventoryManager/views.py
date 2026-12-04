@@ -5,10 +5,12 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from .access import employee_for
 from .forms import CategoryForm, CategoryListForm, DeviceForm, DeviceListForm
-from .models import Category, Device
+from .models import Category, Device, DeviceLease
 
 
 @login_required
@@ -244,4 +246,33 @@ def device_delete(request, pk):
                 "Lokalizacje": device.devicelocation_set.count(),
             },
         },
+    )
+
+
+@login_required
+@require_http_methods(["GET"])
+def my_devices(request):
+    employee = employee_for(request.user)
+    leases = []
+    if employee is not None:
+        today = timezone.localdate()
+        candidates = (
+            DeviceLease.objects.filter(
+                lessee_employee=employee,
+                lease_start__lte=today,
+                lease_end__gte=today,
+            )
+            .select_related("device__category")
+            .order_by(Lower("device__name"), "device_id", "-lease_end", "-pk")
+        )
+        # One row per device, even with overlapping leases: keep the one ending last.
+        seen = set()
+        for lease in candidates:
+            if lease.device_id not in seen:
+                seen.add(lease.device_id)
+                leases.append(lease)
+    return render(
+        request,
+        "devices/my_devices.html",
+        {"employee": employee, "leases": leases},
     )
