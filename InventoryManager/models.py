@@ -173,8 +173,13 @@ class Company(models.Model):
 class DeviceLease(models.Model):
     device = models.ForeignKey(Device, on_delete=models.PROTECT)
 
-    lessee_employee = models.ForeignKey(Employee, on_delete=models.PROTECT)
-    lessee_company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    # exactly one of the two lessees must be set (see constraint below)
+    lessee_employee = models.ForeignKey(
+        Employee, on_delete=models.PROTECT, null=True, blank=True
+    )
+    lessee_company = models.ForeignKey(
+        Company, on_delete=models.PROTECT, null=True, blank=True
+    )
 
     lease_start = models.DateField()
     lease_end = models.DateField()
@@ -190,6 +195,10 @@ class DeviceLease(models.Model):
                     | Q(lessee_employee__isnull=True, lessee_company__isnull=False)
                 ),
                 name="device_lease_exactly_one_lessee",
+                violation_error_message=(
+                    "Przydział musi mieć dokładnie jednego odbiorcę: "
+                    "Pracownika albo firmę."
+                ),
             ),
         ]
 
