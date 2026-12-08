@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "InventoryManager.apps.InventorymanagerConfig",
+    "schema_viewer",
 ]
 
 MIDDLEWARE = [

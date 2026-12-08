@@ -1,75 +1,202 @@
 from django.db import models
-
-
-class Category(models.Model):
-    name = models.CharField()
-    allowed_sub_components = models.ManyToManyField(
-        "self", symmetrical=False, blank=True
-    )
-
-    def __str__(self):
-        return self.name
-
-
-class Device(models.Model):
-    name = models.CharField()
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
-    components = models.ManyToManyField("self", symmetrical=False, blank=True)
-
-    def __str__(self):
-        return self.name
-
-
-class Employee(models.Model):
-    name = models.CharField()
-    hired_date = models.DateField()
-    # placeholders
-    department = models.CharField()
-    address_info = models.CharField()
-
-    def __str__(self):
-        return self.name
-
-
-class DeviceLease(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
-    owner = models.ForeignKey(Employee, on_delete=models.CASCADE)
-    lease_start = models.DateField()
-    lease_end = models.DateField()
-    description = models.CharField()
-    title = models.CharField()
-
-
-class DeviceRepair(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
-    repair_start = models.DateField()
-    repair_end = models.DateField()
-    description = models.CharField()
-    title = models.CharField()
+from django.db.models import Q
+from django.db.models.constraints import CheckConstraint
 
 
 class DeviceStatus(models.TextChoices):
     AVAILABLE = "AVAILABLE"
+    RESERVED = "RESERVED"
     LEASED = "LEASED"
     IN_REPAIR = "IN_REPAIR"
     BROKEN = "BROKEN"
     NOT_IN_COMPANY = "NOT_IN_COMPANY"
 
 
-class ParameterModel(models.Model):
+class Category(models.Model):
     name = models.CharField()
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    description = models.CharField()
+
+    def __str__(self):
+        return self.name
+
+# html input types
+class ParameterType(models.TextChoices):
+    TEXT = "text"
+    NUMBER = "number"
+
+
+class ParameterTemplate(models.Model):
+    name = models.CharField()
+    description = models.CharField()
     unit = models.CharField()
+    #  control 
+    parameter_type = models.CharField(
+        choices=ParameterType.choices,
+        default=ParameterType.NUMBER
+    )
+    # todo: value validator? 
+
+    allowed_category = models.ForeignKey(Category, on_delete=models.PROTECT)
+
+    # archiving unused templates - temporary unavailability
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Parameter(models.Model):
+    template = models.ForeignKey(ParameterTemplate, on_delete=models.PROTECT)
+    # todo: value as float? as separate entity? 
+    #  software can be a "device" in this task - software semantic versioning is best suited as str
     value = models.CharField()
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
 
-    can_be_leased = models.BooleanField()
-    can_be_repaired = models.BooleanField()
-    status = DeviceStatus
+    def __str__(self):
+        return self.name
 
 
+class DeviceTemplate(models.Model):
+    name = models.CharField()
+    description = models.CharField()
+    # todo make from other template - tree struct
+    #       if so add sealed prop - should ti prohibit making a child 
+    category = models.ForeignKey(Category, on_delete=models.PROTECT)
+    mandatory_components = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="template_mandatory_components",
+    )
+    allowed_components = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="template_allowed_components",
+    )
+    mandatory_parameters = models.ManyToManyField(
+        ParameterTemplate,
+        symmetrical=False,
+        blank=True,
+        related_name="template_mandatory_parameters",
+    )
+    allowed_parameters = models.ManyToManyField(
+        ParameterTemplate,
+        symmetrical=False,
+        blank=True,
+        related_name="template_allowed_parameters",
+    )
+
+    # archiving unused templates - temporary unavailability
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+# on creation select template
+# parameters should be auto filled by new entries created from Templates in mandatory_parameters
+# components should not be auto filled - instead force user to select existing component or create new explicitly
+#       we dont want an accidental loop or log chain of dependencies to happen
+#
+class Device(models.Model):
+    name = models.CharField()
+    description = models.CharField()
+    category = models.ForeignKey(Category, on_delete=models.PROTECT)
+    # for keeping track of mandatory components/ parameters
+    # good:
+    #   - allows checking for PROTECTed elements during editing
+    #   - normalization
+    # bad?:
+    #   - susceptible to template changes
+    template = models.ForeignKey(DeviceTemplate, on_delete=models.PROTECT)
+
+    components = models.ManyToManyField("self", symmetrical=False, blank=True)
+    parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True)
+
+    can_be_leased = models.BooleanField(default=True)
+    can_be_repaired = models.BooleanField(default=True)
+    status = models.CharField(
+        max_length=20,
+        choices=DeviceStatus.choices,
+        default=DeviceStatus.AVAILABLE,
+    )
+
+    def __str__(self):
+        return self.name
+
+
+class Address(models.Model):
+    country = models.CharField()
+    state = models.CharField()
+    city = models.CharField()
+    street = models.CharField()
+    building_no = models.CharField()
+    apartment = models.CharField(blank=True)
+
+    zip_code = models.CharField()
+
+
+# assumed integration with external system - eg available warehouses
 class DeviceLocation(models.Model):
-    device = models.ForeignKey(Device, on_delete=models.CASCADE)
+    name = models.CharField()
+    address = models.ForeignKey(Address, on_delete=models.PROTECT)
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
 
-    # assumed integration
-    location = models.CharField()
+
+# mock - assumed integration with hr system
+class Employee(models.Model):
+    name = models.CharField()
+    hired_date = models.DateField()
+    department = models.CharField()
+
+    work_address = models.ForeignKey(
+        Address, on_delete=models.SET_NULL, null=True, related_name="emp_work_address"
+    )
+    living_address = models.ForeignKey(
+        Address, on_delete=models.SET_NULL, null=True, related_name="emp_living_address"
+    )
+
+    def __str__(self):
+        return self.name
+
+
+# mock - assumed integration with associated partners system
+class Company(models.Model):
+    name = models.CharField()
+
+    address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
+
+    def __str__(self):
+        return self.name
+
+
+class DeviceLease(models.Model):
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
+
+    lessee_employee = models.ForeignKey(Employee, on_delete=models.PROTECT)
+    lessee_company = models.ForeignKey(Company, on_delete=models.PROTECT)
+
+    lease_start = models.DateField()
+    lease_end = models.DateField()
+    description = models.CharField()
+    title = models.CharField()
+
+    class Meta:
+        constraints = [
+            # Enforce that EXACTLY ONE lessee is set
+            CheckConstraint(
+                condition=(
+                    Q(lessee_employee__isnull=False, lessee_company__isnull=True)
+                    | Q(lessee_employee__isnull=True, lessee_company__isnull=False)
+                ),
+                name="device_lease_exactly_one_lessee",
+            ),
+        ]
+
+
+class DeviceRepair(models.Model):
+    device = models.ForeignKey(Device, on_delete=models.PROTECT)
+    repair_start = models.DateField()
+    repair_end = models.DateField()
+    description = models.CharField()
+    title = models.CharField()
