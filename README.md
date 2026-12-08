@@ -9,14 +9,6 @@
 - dodaj superusera przez `uv run manage.py createsuperuser` albo `python manage.py createsuperuser`
 - uruchom serwer i wejdź na ``` /admin ```
 
-## Dane deweloperskie (fikcyjni Pracownicy)
-
-```bash
-uv run manage.py loaddata employees
-```
-
-Ładuje 5 fikcyjnych Pracowników z adresami (klucze główne 1–5 dla Pracowników i 1–10 dla adresów), bez Kont. **Tylko dla pustej bazy deweloperskiej**: rekordy o tych samych kluczach zostaną nadpisane.
-
 ## Ruff i precommit
 
 Przed commitem Ruff sprawdza pliki Pythona, poprawia automatycznie naprawialne
