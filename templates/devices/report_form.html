@@ -1,0 +1,13 @@
+{% extends 'layout.html' %}
+
+{% block title %}Zgłoś problem: {{ device.name }} — Rejestr zasobów{% endblock %}
+
+{% block content %}
+<h1>Zgłoś problem: {{ device.name }}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Wyślij zgłoszenie</button>
+</form>
+<p><a href="{% url 'my_devices' %}">Anuluj</a></p>
+{% endblock %}

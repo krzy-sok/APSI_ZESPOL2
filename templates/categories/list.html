@@ -16,7 +16,6 @@
         <thead>
             <tr>
                 <th scope="col">Nazwa</th>
-                <th scope="col">Dozwolone kategorie komponentów</th>
                 <th scope="col">Operacje</th>
             </tr>
         </thead>
@@ -24,13 +23,6 @@
             {% for category in categories %}
                 <tr>
                     <td>{{ category.name }}</td>
-                    <td>
-                        {% for component_category in category.allowed_sub_components.all %}
-                            {{ component_category.name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            Brak
-                        {% endfor %}
-                    </td>
                     <td>
                         <a href="{% url 'category_update' category.pk %}">Edytuj</a>
                         <a href="{% url 'category_delete' category.pk %}">Usuń</a>
