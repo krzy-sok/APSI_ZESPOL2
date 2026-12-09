@@ -49,12 +49,11 @@ class ParameterTemplate(models.Model):
     name = models.CharField()
     description = models.CharField()
     unit = models.CharField()
-    #  control 
+    #  control
     parameter_type = models.CharField(
-        choices=ParameterType.choices,
-        default=ParameterType.NUMBER
+        choices=ParameterType.choices, default=ParameterType.NUMBER
     )
-    # todo: value validator? 
+    # todo: value validator?
 
     allowed_category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
@@ -67,19 +66,19 @@ class ParameterTemplate(models.Model):
 
 class Parameter(models.Model):
     template = models.ForeignKey(ParameterTemplate, on_delete=models.PROTECT)
-    # todo: value as float? as separate entity? 
+    # todo: value as float? as separate entity?
     #  software can be a "device" in this task - software semantic versioning is best suited as str
     value = models.CharField()
 
     def __str__(self):
-        return self.name
+        return f"{self.template}: {self.value}"
 
 
 class DeviceTemplate(models.Model):
     name = models.CharField()
     description = models.CharField()
     # todo make from other template - tree struct
-    #       if so add sealed prop - should ti prohibit making a child 
+    #       if so add sealed prop - should ti prohibit making a child
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
     mandatory_components = models.ManyToManyField(
         "self",

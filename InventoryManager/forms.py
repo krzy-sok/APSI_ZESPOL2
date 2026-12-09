@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Category, Device, DeviceReport
+from .models import Category, Device, DeviceReport, DeviceTemplate
 
 PAGE_SIZE_CHOICES = [(size, str(size)) for size in (10, 25, 50, 100)]
 
@@ -11,15 +11,6 @@ class CategoryListForm(forms.Form):
         label="Sortowanie",
         required=False,
         choices=[("name", "Nazwa A–Z"), ("-name", "Nazwa Z–A")],
-    )
-    components = forms.ChoiceField(
-        label="Dozwolone kategorie komponentów",
-        required=False,
-        choices=[
-            ("", "Wszystkie"),
-            ("yes", "Z dozwolonymi kategoriami komponentów"),
-            ("no", "Bez dozwolonych kategorii komponentów"),
-        ],
     )
     per_page = forms.TypedChoiceField(
         label="Elementów na stronie",
@@ -79,10 +70,6 @@ class CategoryForm(forms.ModelForm):
         labels = {
             "name": "Nazwa",
         }
-        widgets = {
-            "allowed_sub_components": forms.CheckboxSelectMultiple(),
-        }
-
 
 
 class DeviceComponentChoiceField(forms.ModelMultipleChoiceField):
@@ -96,20 +83,22 @@ class DeviceForm(forms.ModelForm):
         required=False,
         label="Komponenty",
         widget=forms.CheckboxSelectMultiple(),
-        help_text=(
-            "Najpierw dodaj komponent jako osobne urządzenie. "
-            "Jego kategoria musi być dozwolona w kategorii tego urządzenia."
-        ),
+        help_text="Najpierw dodaj komponent jako osobne urządzenie.",
     )
 
     class Meta:
         model = Device
-        fields = ["name", "category", "components"]
-        labels = {"name": "Nazwa", "category": "Kategoria"}
+        fields = ["name", "category", "template", "components"]
+        labels = {
+            "name": "Nazwa",
+            "category": "Kategoria",
+            "template": "Szablon",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = Category.objects.order_by("name", "pk")
+        self.fields["template"].queryset = DeviceTemplate.objects.order_by("name", "pk")
         components = Device.objects.select_related("category").order_by("name", "pk")
         if self.instance.pk:
             components = components.exclude(pk=self.instance.pk)
@@ -117,55 +106,24 @@ class DeviceForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        category = cleaned_data.get("category")
         components = cleaned_data.get("components")
-        if category and components is not None:
-            allowed_ids = set(
-                category.allowed_sub_components.values_list("pk", flat=True)
-            )
-            invalid = [
-                device.name
-                for device in components
-                if device.category_id not in allowed_ids
-            ]
-            if invalid:
-                self.add_error(
-                    "components",
-                    "Niedozwolona kategoria komponentów: " + ", ".join(invalid) + ".",
-                )
 
-        if self.instance.pk:
-            if category and category.pk != self.instance.category_id:
-                parents = Device.objects.filter(
-                    components=self.instance
-                ).select_related("category")
-                for parent in parents:
-                    if not parent.category.allowed_sub_components.filter(
-                        pk=category.pk
-                    ).exists():
-                        self.add_error(
-                            "category",
-                            f"Kategoria nie jest dozwolona dla urządzenia „{parent.name}”, "
-                            "które zawiera ten komponent. Najpierw odłącz komponent.",
-                        )
-                        break
-
-            if components is not None:
-                # Follow existing component links to reject both direct and nested cycles.
-                pending = {device.pk for device in components}
-                visited = set()
-                while pending:
-                    if self.instance.pk in pending:
-                        self.add_error(
-                            "components",
-                            "Urządzenie nie może zawierać siebie, także pośrednio.",
-                        )
-                        break
-                    visited.update(pending)
-                    descendants = Device.objects.filter(pk__in=pending).values_list(
-                        "components__pk", flat=True
+        if self.instance.pk and components is not None:
+            # Follow existing component links to reject both direct and nested cycles.
+            pending = {device.pk for device in components}
+            visited = set()
+            while pending:
+                if self.instance.pk in pending:
+                    self.add_error(
+                        "components",
+                        "Urządzenie nie może zawierać siebie, także pośrednio.",
                     )
-                    pending = {pk for pk in descendants if pk is not None} - visited
+                    break
+                visited.update(pending)
+                descendants = Device.objects.filter(pk__in=pending).values_list(
+                    "components__pk", flat=True
+                )
+                pending = {pk for pk in descendants if pk is not None} - visited
         return cleaned_data
 
 

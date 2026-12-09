@@ -43,17 +43,11 @@ def category_list(request):
     form_data = request.GET.copy()
     form_data["per_page"] = form_data.get("per_page") or "25"
     form = CategoryListForm(form_data)
-    categories = Category.objects.order_by(Lower("name"), "pk").prefetch_related(
-        "allowed_sub_components"
-    )
+    categories = Category.objects.order_by(Lower("name"), "pk")
     if form.is_valid():
         filters = form.cleaned_data
         if filters["q"]:
             categories = categories.filter(name__icontains=filters["q"])
-        if filters["components"]:
-            categories = categories.filter(
-                allowed_sub_components__isnull=filters["components"] == "no"
-            ).distinct()
         if filters["sort"] == "-name":
             categories = categories.order_by(Lower("name").desc(), "pk")
     else:
@@ -68,9 +62,7 @@ def category_list(request):
             "categories": page,
             "page_obj": page,
             "filter_form": form,
-            "filters_active": bool(
-                request.GET.get("q") or request.GET.get("components")
-            ),
+            "filters_active": bool(request.GET.get("q")),
         },
     )
 
@@ -112,7 +104,11 @@ def category_delete(request, pk):
         if request.method == "POST":
             categories = categories.select_for_update()
         category = get_object_or_404(categories, pk=pk)
-        in_use = category.device_set.exists() or category.parametermodel_set.exists()
+        in_use = (
+            category.device_set.exists()
+            or category.devicetemplate_set.exists()
+            or category.parametertemplate_set.exists()
+        )
         if request.method == "POST" and not in_use:
             name = category.name
             category.delete()
@@ -124,9 +120,6 @@ def category_delete(request, pk):
             {
                 "category": category,
                 "in_use": in_use,
-                "parent_categories": Category.objects.filter(
-                    allowed_sub_components=category
-                ).order_by("name", "pk"),
             },
             status=409 if request.method == "POST" else 200,
         )
@@ -232,28 +225,39 @@ def device_update(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def device_delete(request, pk):
-    device = get_object_or_404(Device, pk=pk)
-    if request.method == "POST":
-        name = device.name
-        device.delete()
-        messages.success(request, f"Usunięto urządzenie „{name}”.")
-        return redirect("device_list")
-    return render(
-        request,
-        "devices/confirm_delete.html",
-        {
-            "device": device,
-            "parent_devices": Device.objects.filter(components=device).order_by(
-                "name", "pk"
-            ),
-            "related_records": {
-                "Przydziały": device.devicelease_set.count(),
-                "Naprawy": device.devicerepair_set.count(),
-                "Parametry": device.parametermodel_set.count(),
-                "Lokalizacje": device.devicelocation_set.count(),
+    with transaction.atomic():
+        devices = Device.objects.all()
+        if request.method == "POST":
+            devices = devices.select_for_update()
+        device = get_object_or_404(devices, pk=pk)
+        protected_records = {
+            "Przydziały": device.devicelease_set.count(),
+            "Naprawy": device.devicerepair_set.count(),
+            "Lokalizacje": device.devicelocation_set.count(),
+            "Zgłoszenia": device.devicereport_set.count(),
+        }
+        in_use = any(protected_records.values())
+        if request.method == "POST" and not in_use:
+            name = device.name
+            device.delete()
+            messages.success(request, f"Usunięto urządzenie „{name}”.")
+            return redirect("device_list")
+        return render(
+            request,
+            "devices/confirm_delete.html",
+            {
+                "device": device,
+                "in_use": in_use,
+                "parent_devices": Device.objects.filter(components=device).order_by(
+                    "name", "pk"
+                ),
+                "related_records": {
+                    **protected_records,
+                    "Parametry": device.parameters.count(),
+                },
             },
-        },
-    )
+            status=409 if request.method == "POST" else 200,
+        )
 
 
 @login_required
