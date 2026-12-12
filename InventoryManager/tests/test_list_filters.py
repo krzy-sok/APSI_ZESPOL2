@@ -11,7 +11,9 @@ from InventoryManager.models import Category, Device, DeviceTemplate
 class ListFilteringTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.user = get_user_model().objects.create_user(username="inventory_user")
+        cls.user = get_user_model().objects.create_user(
+            username="inventory_admin", is_staff=True
+        )
         cls.computers = Category.objects.create(name="Komputery")
         cls.cards = Category.objects.create(name="Karty")
         cls.phones = Category.objects.create(name="Telefony")

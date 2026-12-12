@@ -3,7 +3,14 @@
 {% block content %}
 <h1>Rejestr zasobów</h1>
 <p>Witaj, {{ user.username }}.</p>
-{% if user.is_staff %}
-    <p><a href="{% url 'admin:index' %}">Panel administracyjny</a></p>
-{% endif %}
+<p>Rola: {% if is_admin %}Administrator{% else %}Użytkownik{% endif %}</p>
+<div class="actions">
+    <a href="{% url 'my_devices' %}" class="btn">Mój sprzęt</a>
+    <a href="{% url 'device_list' %}" class="btn btn-secondary">Urządzenia</a>
+    {% if is_admin %}
+        <a href="{% url 'category_list' %}" class="btn btn-secondary">Kategorie</a>
+        <a href="{% url 'user_list' %}" class="btn btn-secondary">Użytkownicy</a>
+        <a href="{% url 'admin:index' %}" class="btn btn-secondary">Panel administracyjny</a>
+    {% endif %}
+</div>
 {% endblock %}

@@ -17,13 +17,17 @@ Including another URLconf
 
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import include, path
+from django.urls import path
+from schema_viewer.views import IndexView as SchemaIndexView
+from schema_viewer.views import SchemaView
 
 from InventoryManager import views
+from InventoryManager.access import admin_required
 
 urlpatterns = [
     path("", views.index, name="home"),
-    path("schema-viewer/", include("schema_viewer.urls")),
+    path("schema-viewer/", admin_required(SchemaIndexView.as_view())),
+    path("schema-viewer/schema/", admin_required(SchemaView.as_view())),
     path("admin/", admin.site.urls),
     path(
         "user/login/",
@@ -33,7 +37,9 @@ urlpatterns = [
         name="login",
     ),
     path("user/logout/", auth_views.LogoutView.as_view(), name="logout"),
-    path("user/register/", views.register, name="register"),
+    path("users/", views.user_list, name="user_list"),
+    path("users/add/", views.user_create, name="user_create"),
+    path("users/<int:pk>/edit/", views.user_update, name="user_update"),
     path("categories/", views.category_list, name="category_list"),
     path("categories/add/", views.category_create, name="category_create"),
     path("categories/<int:pk>/edit/", views.category_update, name="category_update"),
