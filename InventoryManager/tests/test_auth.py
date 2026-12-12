@@ -56,42 +56,28 @@ class SessionAuthenticationTests(TestCase):
         response = self.login(next="https://example.org/")
         self.assertRedirects(response, reverse("home"))
 
-    def test_authenticated_user_is_redirected_away_from_login_and_registration(self):
+    def test_authenticated_user_is_redirected_away_from_login(self):
         self.client.force_login(self.user)
-        for name in ("login", "register"):
-            with self.subTest(name=name):
-                self.assertRedirects(self.client.get(reverse(name)), reverse("home"))
+        self.assertRedirects(self.client.get(reverse("login")), reverse("home"))
 
-    def test_registration_creates_regular_user_and_redirects_to_login(self):
-        response = self.client.post(
-            reverse("register"),
-            {
-                "username": "new_employee",
-                "password1": self.password,
-                "password2": self.password,
-            },
-        )
-        self.assertRedirects(response, reverse("login"))
-        user = get_user_model().objects.get(username="new_employee")
-        self.assertTrue(user.check_password(self.password))
-        self.assertFalse(user.is_staff)
-        self.assertFalse(user.is_superuser)
-        self.assertNotIn(SESSION_KEY, self.client.session)
-
-    def test_invalid_registration_shows_errors_without_creating_user(self):
-        response = self.client.post(
-            reverse("register"),
-            {
-                "username": "new_employee",
-                "password1": self.password,
-                "password2": "different",
-            },
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context["form"].errors)
+    def test_public_registration_is_closed(self):
+        for method in (self.client.get, self.client.post):
+            with self.subTest(method=method.__name__):
+                response = method(
+                    "/user/register/",
+                    {
+                        "username": "new_employee",
+                        "password1": self.password,
+                        "password2": self.password,
+                    },
+                )
+                self.assertEqual(response.status_code, 404)
         self.assertFalse(
             get_user_model().objects.filter(username="new_employee").exists()
         )
+        login_page = self.client.get(reverse("login"))
+        self.assertNotContains(login_page, "Utwórz konto")
+        self.assertNotContains(login_page, "/user/register/")
 
     def test_logout_requires_post(self):
         self.client.force_login(self.user)

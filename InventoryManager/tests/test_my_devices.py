@@ -166,13 +166,24 @@ class MyDevicesViewTests(TestCase):
 
 
 class NavigationTests(TestCase):
-    def test_link_visible_for_logged_in_before_categories(self):
+    def test_admin_sees_my_devices_before_categories_and_users(self):
+        admin = User.objects.create_user("admin", password="x", is_staff=True)
+        self.client.force_login(admin)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Mój sprzęt")
+        self.assertContains(response, "Kategorie")
+        self.assertContains(response, "Użytkownicy")
+        content = response.content.decode()
+        self.assertLess(content.index("Mój sprzęt"), content.index("Kategorie"))
+
+    def test_regular_user_sees_my_devices_without_admin_links(self):
         user = User.objects.create_user("jan", password="x")
         self.client.force_login(user)
         response = self.client.get(reverse("home"))
         self.assertContains(response, "Mój sprzęt")
-        content = response.content.decode()
-        self.assertLess(content.index("Mój sprzęt"), content.index("Kategorie"))
+        self.assertContains(response, "Urządzenia")
+        self.assertNotContains(response, reverse("category_list"))
+        self.assertNotContains(response, reverse("user_list"))
 
     def test_link_not_visible_on_login_page(self):
         response = self.client.get(reverse("login"))

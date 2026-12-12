@@ -22,7 +22,9 @@ from InventoryManager.models import (
 class DeviceCrudTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.user = get_user_model().objects.create_user(username="inventory_user")
+        cls.user = get_user_model().objects.create_user(
+            username="inventory_admin", is_staff=True
+        )
         cls.computer_category = Category.objects.create(name="Komputery")
         cls.gpu_category = Category.objects.create(name="Karty graficzne")
         cls.computer_template = DeviceTemplate.objects.create(

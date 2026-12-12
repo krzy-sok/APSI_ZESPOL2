@@ -5,16 +5,35 @@
 {% block content %}
 <h1>{{ device.name }}</h1>
 <p>Kategoria: {{ device.category.name }}</p>
+<p>Osoba odpowiedzialna: {{ device.responsible_employee.name|default:"Brak" }}</p>
+{% if is_admin or can_report %}
 <p>
-    <a href="{% url 'device_update' device.pk %}">Edytuj</a>
-    <a href="{% url 'device_delete' device.pk %}">Usuń</a>
+    {% if is_admin %}
+        <a href="{% url 'device_update' device.pk %}">Edytuj</a>
+        <a href="{% url 'device_delete' device.pk %}">Usuń</a>
+    {% endif %}
+    {% if can_report %}
+        <a href="{% url 'report_device_problem' device.pk %}">Zgłoś problem</a>
+    {% endif %}
 </p>
+{% endif %}
 <h2>Komponenty</h2>
 <ul>
     {% for component in components %}
-        <li><a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a> — {{ component.category.name }}</li>
+        <li>
+            {% if is_admin or component.pk in visible_component_ids %}
+                <a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a>
+            {% else %}
+                {{ component.name }}
+            {% endif %}
+            — {{ component.category.name }}
+        </li>
     {% empty %}
-        <li>Brak komponentów. Możesz je dołączyć podczas edycji urządzenia.</li>
+        {% if is_admin %}
+            <li>Brak komponentów. Możesz je dołączyć podczas edycji urządzenia.</li>
+        {% else %}
+            <li>Brak komponentów.</li>
+        {% endif %}
     {% endfor %}
 </ul>
 <h2>Urządzenia zawierające ten komponent</h2>

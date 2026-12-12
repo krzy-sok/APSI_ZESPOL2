@@ -1,6 +1,6 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
@@ -9,15 +9,25 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from .access import employee_for
-from .forms import (
+from InventoryManager.access import admin_required, employee_for, is_admin
+from InventoryManager.forms import (
+    AdminUserCreateForm,
+    AdminUserUpdateForm,
     CategoryForm,
     CategoryListForm,
     DeviceForm,
     DeviceListForm,
     DeviceReportForm,
 )
-from .models import Category, Device, DeviceLease, DeviceReport, DeviceReportStatus
+from InventoryManager.models import (
+    Category,
+    Device,
+    DeviceLease,
+    DeviceReport,
+    DeviceReportStatus,
+)
+
+User = get_user_model()
 
 
 @login_required
@@ -25,19 +35,56 @@ def index(request):
     return render(request, "index.html")
 
 
+@admin_required
+@require_http_methods(["GET"])
+def user_list(request):
+    users = User.objects.select_related("employee").order_by(Lower("username"), "pk")
+    page = Paginator(users, 25).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "users/list.html",
+        {"users": page, "page_obj": page},
+    )
+
+
+@admin_required
 @require_http_methods(["GET", "POST"])
-def register(request):
-    if request.user.is_authenticated:
-        return redirect("home")
-
-    form = UserCreationForm(request.POST if request.method == "POST" else None)
+def user_create(request):
+    form = AdminUserCreateForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("login")
-    return render(request, "register.html", {"form": form})
+        with transaction.atomic():
+            user = form.save()
+        messages.success(request, f"Utworzono konto „{user.username}”.")
+        return redirect("user_list")
+    return render(
+        request,
+        "users/form.html",
+        {"form": form, "title": "Dodaj użytkownika"},
+    )
 
 
-@login_required
+@admin_required
+@require_http_methods(["GET", "POST"])
+def user_update(request, pk):
+    target_user = get_object_or_404(User.objects.select_related("employee"), pk=pk)
+    form = AdminUserUpdateForm(
+        request.POST if request.method == "POST" else None,
+        instance=target_user,
+        acting_user=request.user,
+    )
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            target_user = form.save()
+        messages.success(request, f"Zapisano konto „{target_user.username}”.")
+        return redirect("user_list")
+    return render(
+        request,
+        "users/form.html",
+        {"form": form, "title": f"Edytuj konto „{target_user.username}”"},
+    )
+
+
+@admin_required
 @require_http_methods(["GET"])
 def category_list(request):
     form_data = request.GET.copy()
@@ -67,7 +114,7 @@ def category_list(request):
     )
 
 
-@login_required
+@admin_required
 @require_http_methods(["GET", "POST"])
 def category_create(request):
     form = CategoryForm(request.POST if request.method == "POST" else None)
@@ -80,7 +127,7 @@ def category_create(request):
     )
 
 
-@login_required
+@admin_required
 @require_http_methods(["GET", "POST"])
 def category_update(request, pk):
     category = get_object_or_404(Category, pk=pk)
@@ -96,7 +143,7 @@ def category_update(request, pk):
     )
 
 
-@login_required
+@admin_required
 @require_http_methods(["GET", "POST"])
 def category_delete(request, pk):
     with transaction.atomic():
@@ -130,9 +177,18 @@ def category_delete(request, pk):
 def device_list(request):
     form_data = request.GET.copy()
     form_data["per_page"] = form_data.get("per_page") or "25"
-    form = DeviceListForm(form_data)
+    visible_devices = Device.objects.visible_to(request.user)
+    user_is_admin = is_admin(request.user)
+    categories_queryset = (
+        None
+        if user_is_admin
+        else Category.objects.filter(device__in=visible_devices)
+        .distinct()
+        .order_by("name", "pk")
+    )
+    form = DeviceListForm(form_data, categories_queryset=categories_queryset)
     devices = (
-        Device.objects.select_related("category")
+        visible_devices.select_related("category", "responsible_employee")
         .prefetch_related("components")
         .order_by(Lower("name"), "pk")
     )
@@ -158,6 +214,17 @@ def device_list(request):
     page = Paginator(devices, form.cleaned_data.get("per_page", 25)).get_page(
         request.GET.get("page")
     )
+    visible_component_ids = set()
+    if not user_is_admin:
+        component_ids = {
+            component.pk for device in page for component in device.components.all()
+        }
+        if component_ids:
+            visible_component_ids = set(
+                visible_devices.filter(pk__in=component_ids).values_list(
+                    "pk", flat=True
+                )
+            )
     return render(
         request,
         "devices/list.html",
@@ -168,6 +235,7 @@ def device_list(request):
             "filters_active": any(
                 request.GET.get(key) for key in ("q", "category", "components")
             ),
+            "visible_component_ids": visible_component_ids,
         },
     )
 
@@ -175,23 +243,47 @@ def device_list(request):
 @login_required
 @require_http_methods(["GET"])
 def device_detail(request, pk):
-    device = get_object_or_404(Device.objects.select_related("category"), pk=pk)
+    visible_devices = Device.objects.visible_to(request.user)
+    device = get_object_or_404(
+        visible_devices.select_related("category", "responsible_employee"), pk=pk
+    )
+    components = list(
+        device.components.select_related("category").order_by("name", "pk")
+    )
+    if is_admin(request.user):
+        visible_component_ids = {component.pk for component in components}
+    else:
+        component_ids = [component.pk for component in components]
+        visible_component_ids = (
+            set(
+                visible_devices.filter(pk__in=component_ids).values_list(
+                    "pk", flat=True
+                )
+            )
+            if component_ids
+            else set()
+        )
+    employee = employee_for(request.user)
+    can_report = (
+        employee is not None
+        and Device.objects.assigned_to(employee).filter(pk=device.pk).exists()
+    )
     return render(
         request,
         "devices/detail.html",
         {
             "device": device,
-            "components": device.components.select_related("category").order_by(
+            "components": components,
+            "visible_component_ids": visible_component_ids,
+            "parent_devices": visible_devices.filter(components=device).order_by(
                 "name", "pk"
             ),
-            "parent_devices": Device.objects.filter(components=device).order_by(
-                "name", "pk"
-            ),
+            "can_report": can_report,
         },
     )
 
 
-@login_required
+@admin_required
 @require_http_methods(["GET", "POST"])
 def device_create(request):
     form = DeviceForm(request.POST if request.method == "POST" else None)
@@ -205,7 +297,7 @@ def device_create(request):
     )
 
 
-@login_required
+@admin_required
 @require_http_methods(["GET", "POST"])
 def device_update(request, pk):
     device = get_object_or_404(Device, pk=pk)
@@ -222,7 +314,7 @@ def device_update(request, pk):
     )
 
 
-@login_required
+@admin_required
 @require_http_methods(["GET", "POST"])
 def device_delete(request, pk):
     with transaction.atomic():
@@ -264,7 +356,7 @@ def device_delete(request, pk):
 @require_http_methods(["GET"])
 def my_devices(request):
     employee = employee_for(request.user)
-    leases = []
+    items = []
     if employee is not None:
         today = timezone.localdate()
         candidates = (
@@ -274,30 +366,59 @@ def my_devices(request):
                 lease_end__gte=today,
             )
             .select_related("device__category")
-            .order_by(Lower("device__name"), "device_id", "-lease_end", "-pk")
+            .order_by("device_id", "-lease_end", "-pk")
         )
-        # One row per device, even with overlapping leases: keep the one ending last.
-        seen = set()
+        # One lease per device, even with overlapping leases: keep the one ending last.
+        active_leases = {}
         for lease in candidates:
-            if lease.device_id not in seen:
-                seen.add(lease.device_id)
-                leases.append(lease)
-        # Open reports of this employee per device: one query for the whole page.
-        open_counts = dict(
-            DeviceReport.objects.filter(
-                reporter=employee,
-                status=DeviceReportStatus.OPEN,
-                device_id__in=seen,
+            active_leases.setdefault(lease.device_id, lease)
+
+        responsible_devices = {
+            device.pk: device
+            for device in Device.objects.filter(
+                responsible_employee=employee
+            ).select_related("category")
+        }
+
+        all_device_ids = set(active_leases) | set(responsible_devices)
+        open_counts = (
+            dict(
+                DeviceReport.objects.filter(
+                    reporter=employee,
+                    status=DeviceReportStatus.OPEN,
+                    device_id__in=all_device_ids,
+                )
+                .values_list("device_id")
+                .annotate(n=Count("pk"))
             )
-            .values_list("device_id")
-            .annotate(n=Count("pk"))
+            if all_device_ids
+            else {}
         )
-        for lease in leases:
-            lease.open_reports = open_counts.get(lease.device_id, 0)
+
+        for device_id in all_device_ids:
+            lease = active_leases.get(device_id)
+            is_leased = lease is not None
+            is_responsible = device_id in responsible_devices
+            device = lease.device if is_leased else responsible_devices[device_id]
+            if is_leased and is_responsible:
+                role_label = "Użytkownik i odpowiedzialny"
+            elif is_leased:
+                role_label = "Użytkownik"
+            else:
+                role_label = "Odpowiedzialny"
+            items.append(
+                {
+                    "device": device,
+                    "lease": lease,
+                    "role_label": role_label,
+                    "open_reports": open_counts.get(device_id, 0),
+                }
+            )
+        items.sort(key=lambda row: (row["device"].name.lower(), row["device"].pk))
     return render(
         request,
         "devices/my_devices.html",
-        {"employee": employee, "leases": leases},
+        {"employee": employee, "items": items},
     )
 
 
@@ -305,8 +426,8 @@ def my_devices(request):
 @require_http_methods(["GET", "POST"])
 def report_device_problem(request, pk):
     employee = employee_for(request.user)
-    # 404 for everything but a device currently leased to this employee
-    device = get_object_or_404(Device.objects.leased_to(employee), pk=pk)
+    # 404 for everything but a device leased to or managed by this employee
+    device = get_object_or_404(Device.objects.assigned_to(employee), pk=pk)
     if request.method == "POST":
         form = DeviceReportForm(request.POST)
         if form.is_valid():

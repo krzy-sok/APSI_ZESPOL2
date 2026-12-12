@@ -84,6 +84,15 @@
             background: rgba(255, 255, 255, 0.15);
         }
 
+        .nav-logout-form {
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            max-width: none;
+            margin: 0;
+        }
+
         /* Main content */
 
         .container {
@@ -330,24 +339,28 @@
 <body>
 
 <header class="topbar">
-    <a href="{% url 'device_list' %}" class="brand">
+    <a href="{% url 'home' %}" class="brand">
         Rejestr zasobów
     </a>
 
     <nav class="navigation">
-        <a href="{% url 'home' %}">Rejestr zasobów</a>
+        <a href="{% url 'home' %}">Strona główna</a>
         {% if user.is_authenticated %}
             <a href="{% url 'my_devices' %}">Mój sprzęt</a>
-            <a href="{% url 'category_list' %}">Kategorie</a>
+            {% if is_admin %}
+                <a href="{% url 'category_list' %}">Kategorie</a>
+            {% endif %}
             <a href="{% url 'device_list' %}">Urządzenia</a>
+            {% if is_admin %}
+                <a href="{% url 'user_list' %}">Użytkownicy</a>
+            {% endif %}
             <span>Zalogowano jako {{ user.username }}</span>
-            <form action="{% url 'logout' %}" method="post">
+            <form action="{% url 'logout' %}" method="post" class="nav-logout-form">
                 {% csrf_token %}
                 <button type="submit">Wyloguj się</button>
             </form>
         {% else %}
             <a href="{% url 'login' %}">Zaloguj się</a>
-            <a href="{% url 'register' %}">Utwórz konto</a>
         {% endif %}
     </nav>
 </header>
