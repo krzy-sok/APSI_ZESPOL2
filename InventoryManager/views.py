@@ -15,6 +15,7 @@ from InventoryManager.forms import (
     AdminUserUpdateForm,
     CategoryForm,
     CategoryListForm,
+    DeviceCloneForm,
     DeviceForm,
     DeviceListForm,
     DeviceReportForm,
