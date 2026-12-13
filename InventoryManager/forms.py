@@ -83,10 +83,12 @@ class DeviceListForm(forms.Form):
             else Category.objects.order_by("name", "pk")
         )
 
+
 class DeviceCloneForm(forms.Form):
     """Only the name comes from the user for now. Device.clone() sets the rest."""
 
     name = forms.CharField(label="Nazwa kopii")
+
 
 class CategoryForm(forms.ModelForm):
     class Meta:
