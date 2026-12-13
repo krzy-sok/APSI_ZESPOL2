@@ -316,6 +316,30 @@ def device_update(request, pk):
 
 @admin_required
 @require_http_methods(["GET", "POST"])
+def device_clone(request, pk):
+    device = get_object_or_404(Device, pk=pk)
+    form = DeviceCloneForm(
+        request.POST if request.method == "POST" else None, 
+        initial={"name": f"{device.name} (kopia)"},
+    )
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            copy = device.clone(name=form.cleaned_data["name"])
+        messages.success(request, f"Utworzono kopię urządzenia. Nowe urządzenie: „{copy.name}”.")
+        return redirect("device_detail", pk=copy.pk)
+    return render(
+        request,
+        "devices/clone_form.html",
+        {
+            "form": form,
+            "device": device,
+            "has_parameters": device.parameters.exists(),
+            "title": f"Utwórz kopię urządzenia „{device.name}”",
+        },
+    )
+
+@admin_required
+@require_http_methods(["GET", "POST"])
 def device_delete(request, pk):
     with transaction.atomic():
         devices = Device.objects.all()
