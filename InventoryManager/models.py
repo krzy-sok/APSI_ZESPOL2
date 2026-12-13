@@ -184,6 +184,33 @@ class Device(models.Model):
     def __str__(self):
         return self.name
 
+    def clone(self, name):
+        """Create and return a new device calle 'name', based on this one.
+
+        Parameters are copied as new rows.
+        The copy starts as AVAILABLE.
+        No components and no responsible employee are set.
+        """
+        copy = Device.objects.create(
+            name=name,
+            description=self.description,
+            category=self.category,
+            template=self.template,
+            can_be_leased=self.can_be_leased,
+            can_be_repaired=self.can_be_repaired,
+        )
+
+        old_parameters = list(self.parameters.all())
+        new_parameters = Parameter.objects.bulk_create(
+            Parameter(
+                template_id=p.template_id,
+                value=p.value,
+            )
+            for p in old_parameters
+        )
+        copy.parameters.set(new_parameters)
+        return copy
+
 
 class Address(models.Model):
     country = models.CharField()
