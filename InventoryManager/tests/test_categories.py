@@ -3,7 +3,12 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from InventoryManager.models import Category, Device, ParameterModel
+from InventoryManager.models import (
+    Category,
+    Device,
+    DeviceTemplate,
+    ParameterTemplate,
+)
 
 
 class CategoryCrudTests(TestCase):
@@ -11,7 +16,7 @@ class CategoryCrudTests(TestCase):
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(username="inventory_user")
         cls.category = Category.objects.create(name="Komputery")
-        cls.component = Category.objects.create(name="Karty graficzne")
+        cls.other_category = Category.objects.create(name="Karty graficzne")
 
     def setUp(self):
         self.client.force_login(self.user)
@@ -31,13 +36,12 @@ class CategoryCrudTests(TestCase):
                     self.assertRedirects(response, reverse("login") + f"?next={url}")
         self.assertEqual(Category.objects.count(), 2)
 
-    def test_list_displays_categories_and_allowed_components(self):
-        self.category.allowed_sub_components.add(self.component)
+    def test_list_displays_categories(self):
         response = self.client.get(reverse("category_list"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "categories/list.html")
         self.assertContains(response, self.category.name)
-        self.assertContains(response, self.component.name)
+        self.assertContains(response, self.other_category.name)
         self.assertContains(
             response, reverse("category_update", args=[self.category.pk])
         )
@@ -47,82 +51,55 @@ class CategoryCrudTests(TestCase):
         response = self.client.get(reverse("category_list"))
         self.assertContains(response, "Nie dodano jeszcze żadnych kategorii.")
 
-    def test_create_page_displays_existing_component_choices(self):
+    def test_create_page_renders_form_with_csrf(self):
         response = self.client.get(reverse("category_create"))
+        self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "categories/form.html")
-        self.assertContains(response, self.component.name)
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
-    def test_create_saves_name_and_directional_component_relationship(self):
+    def test_create_saves_trimmed_name_and_redirects_to_list(self):
         response = self.client.post(
             reverse("category_create"),
-            {
-                "name": "  Stacje robocze  ",
-                "allowed_sub_components": [self.component.pk],
-            },
+            {"name": "  Stacje robocze  "},
             follow=True,
         )
         self.assertRedirects(response, reverse("category_list"))
-        category = Category.objects.get(name="Stacje robocze")
-        self.assertEqual(list(category.allowed_sub_components.all()), [self.component])
-        self.assertFalse(
-            self.component.allowed_sub_components.filter(pk=category.pk).exists()
-        )
+        self.assertTrue(Category.objects.filter(name="Stacje robocze").exists())
         self.assertContains(response, "Dodano kategorię")
-
-    def test_create_allows_no_components(self):
-        response = self.client.post(reverse("category_create"), {"name": "Monitory"})
-        self.assertRedirects(response, reverse("category_list"))
-        self.assertFalse(
-            Category.objects.get(name="Monitory").allowed_sub_components.exists()
-        )
+        self.assertContains(response, "Stacje robocze")
 
     def test_invalid_create_does_not_save_category(self):
-        for data in (
-            {"name": "   "},
-            {"name": "Monitory", "allowed_sub_components": [999999]},
-        ):
-            with self.subTest(data=data):
-                response = self.client.post(reverse("category_create"), data)
-                self.assertEqual(response.status_code, 200)
-                self.assertTrue(response.context["form"].errors)
-                self.assertEqual(Category.objects.count(), 2)
+        response = self.client.post(reverse("category_create"), {"name": "   "})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)
+        self.assertEqual(Category.objects.count(), 2)
 
-    def test_update_page_prefills_name_and_components(self):
-        self.category.allowed_sub_components.add(self.component)
+    def test_update_page_prefills_name(self):
         response = self.client.get(reverse("category_update", args=[self.category.pk]))
         self.assertEqual(response.context["form"].initial["name"], self.category.name)
-        self.assertEqual(
-            list(response.context["form"].initial["allowed_sub_components"]),
-            [self.component],
-        )
 
-    def test_update_renames_existing_category_and_updates_components(self):
-        device = Device.objects.create(name="Komputer biurowy", category=self.category)
+    def test_update_renames_existing_category(self):
+        template = DeviceTemplate.objects.create(
+            name="Szablon PC", description="opis", category=self.category
+        )
+        device = Device.objects.create(
+            name="Komputer biurowy",
+            description="opis",
+            category=self.category,
+            template=template,
+        )
         response = self.client.post(
             reverse("category_update", args=[self.category.pk]),
-            {"name": "Stacje robocze", "allowed_sub_components": [self.component.pk]},
+            {"name": "Stacje robocze"},
         )
         self.assertRedirects(response, reverse("category_list"))
         self.category.refresh_from_db()
         device.refresh_from_db()
         self.assertEqual(self.category.name, "Stacje robocze")
-        self.assertEqual(
-            list(self.category.allowed_sub_components.all()), [self.component]
-        )
         self.assertEqual(device.category_id, self.category.pk)
         self.assertEqual(Category.objects.count(), 2)
 
-    def test_update_can_clear_allowed_components(self):
-        self.category.allowed_sub_components.add(self.component)
-        response = self.client.post(
-            reverse("category_update", args=[self.category.pk]), {"name": "Komputery"}
-        )
-        self.assertRedirects(response, reverse("category_list"))
-        self.assertFalse(self.category.allowed_sub_components.exists())
-
-    def test_invalid_update_preserves_name_and_components(self):
-        self.category.allowed_sub_components.add(self.component)
+    def test_invalid_update_preserves_name(self):
         response = self.client.post(
             reverse("category_update", args=[self.category.pk]), {"name": ""}
         )
@@ -130,59 +107,70 @@ class CategoryCrudTests(TestCase):
         self.assertTrue(response.context["form"].errors)
         self.category.refresh_from_db()
         self.assertEqual(self.category.name, "Komputery")
-        self.assertEqual(
-            list(self.category.allowed_sub_components.all()), [self.component]
-        )
 
-    def test_delete_confirmation_does_not_delete_and_shows_parent_categories(self):
-        self.category.allowed_sub_components.add(self.component)
-        response = self.client.get(reverse("category_delete", args=[self.component.pk]))
+    def test_delete_confirmation_does_not_delete(self):
+        response = self.client.get(
+            reverse("category_delete", args=[self.other_category.pk])
+        )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Potwierdź usunięcie")
-        self.assertContains(response, self.category.name)
-        self.assertTrue(Category.objects.filter(pk=self.component.pk).exists())
-        self.assertTrue(self.category.allowed_sub_components.exists())
+        self.assertTrue(Category.objects.filter(pk=self.other_category.pk).exists())
 
-    def test_post_deletes_unused_category_and_clears_incoming_component_links(self):
-        self.category.allowed_sub_components.add(self.component)
+    def test_post_deletes_unused_category(self):
         response = self.client.post(
-            reverse("category_delete", args=[self.component.pk]), follow=True
+            reverse("category_delete", args=[self.other_category.pk]), follow=True
         )
         self.assertRedirects(response, reverse("category_list"))
-        self.assertFalse(Category.objects.filter(pk=self.component.pk).exists())
+        self.assertFalse(Category.objects.filter(pk=self.other_category.pk).exists())
         self.assertTrue(Category.objects.filter(pk=self.category.pk).exists())
-        self.assertFalse(self.category.allowed_sub_components.exists())
         self.assertContains(response, "Usunięto kategorię")
 
     def test_delete_rechecks_device_usage_after_confirmation(self):
         url = reverse("category_delete", args=[self.category.pk])
         self.client.get(url)
-        device = Device.objects.create(name="Komputer biurowy", category=self.category)
+        template = DeviceTemplate.objects.create(
+            name="Szablon PC", description="opis", category=self.category
+        )
+        device = Device.objects.create(
+            name="Komputer biurowy",
+            description="opis",
+            category=self.category,
+            template=template,
+        )
         response = self.client.post(url)
         self.assertEqual(response.status_code, 409)
         self.assertContains(response, "Nie można usunąć kategorii", status_code=409)
         self.assertTrue(Category.objects.filter(pk=self.category.pk).exists())
         self.assertTrue(Device.objects.filter(pk=device.pk).exists())
 
-    def test_delete_blocks_categories_used_by_parameters(self):
-        device = Device.objects.create(name="Komputer biurowy", category=self.category)
-        parameter = ParameterModel.objects.create(
-            name="Pamięć",
-            category=self.component,
-            unit="GB",
-            value="16",
-            device=device,
-            can_be_leased=False,
-            can_be_repaired=False,
+    def test_delete_blocks_categories_used_by_device_templates(self):
+        template = DeviceTemplate.objects.create(
+            name="Szablon GPU", description="opis", category=self.other_category
         )
-        url = reverse("category_delete", args=[self.component.pk])
+        url = reverse("category_delete", args=[self.other_category.pk])
         page = self.client.get(url)
         self.assertContains(page, "Nie można usunąć kategorii")
         self.assertNotContains(page, "Potwierdź usunięcie")
         response = self.client.post(url)
         self.assertEqual(response.status_code, 409)
-        self.assertTrue(Category.objects.filter(pk=self.component.pk).exists())
-        self.assertTrue(ParameterModel.objects.filter(pk=parameter.pk).exists())
+        self.assertTrue(Category.objects.filter(pk=self.other_category.pk).exists())
+        self.assertTrue(DeviceTemplate.objects.filter(pk=template.pk).exists())
+
+    def test_delete_blocks_categories_used_by_parameter_templates(self):
+        param_template = ParameterTemplate.objects.create(
+            name="Pamięć",
+            description="Pojemność",
+            unit="GB",
+            allowed_category=self.other_category,
+        )
+        url = reverse("category_delete", args=[self.other_category.pk])
+        page = self.client.get(url)
+        self.assertContains(page, "Nie można usunąć kategorii")
+        self.assertNotContains(page, "Potwierdź usunięcie")
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(Category.objects.filter(pk=self.other_category.pk).exists())
+        self.assertTrue(ParameterTemplate.objects.filter(pk=param_template.pk).exists())
 
     def test_missing_category_returns_404(self):
         for name in ("category_update", "category_delete"):

@@ -4,8 +4,12 @@
 
 {% block content %}
 <h1>Usuń urządzenie „{{ device.name }}”</h1>
-<p>Czy na pewno chcesz usunąć to urządzenie?</p>
-<p>Jego komponenty pozostaną w rejestrze jako osobne urządzenia.</p>
+{% if in_use %}
+    <p>Nie można usunąć urządzenia, które ma powiązane przydziały, naprawy, lokalizacje lub zgłoszenia.</p>
+{% else %}
+    <p>Czy na pewno chcesz usunąć to urządzenie?</p>
+    <p>Jego komponenty pozostaną w rejestrze jako osobne urządzenia.</p>
+{% endif %}
 {% if parent_devices %}
     <p>Urządzenie zostanie odłączone od:</p>
     <ul>
@@ -14,15 +18,17 @@
         {% endfor %}
     </ul>
 {% endif %}
-<p>Powiązane wpisy, które również zostaną usunięte:</p>
+<p>Powiązane wpisy:</p>
 <ul>
     {% for label, count in related_records.items %}
         <li>{{ label }}: {{ count }}</li>
     {% endfor %}
 </ul>
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Potwierdź usunięcie</button>
-</form>
+{% if not in_use %}
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Potwierdź usunięcie</button>
+    </form>
+{% endif %}
 <p><a href="{% url 'device_detail' device.pk %}">Anuluj</a></p>
 {% endblock %}
