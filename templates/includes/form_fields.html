@@ -1,0 +1,9 @@
+{{ form.non_field_errors }}
+{% for field in form %}
+  {% if field.is_hidden %}{{ field }}{% else %}
+    <div class="form-field">
+      {% if field.use_fieldset %}<fieldset><legend>{{ field.label }}{% if field.field.required %} *{% endif %}</legend>{{ field }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}{{ field.errors }}</fieldset>
+      {% else %}{{ field.label_tag }}{{ field }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}{{ field.errors }}{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}

@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.html import escape
 
-from InventoryManager.models import Category, Device
+from InventoryManager.models import Category, Device, DeviceTemplate
 
 
 class ListFilteringTests(TestCase):
@@ -15,14 +15,29 @@ class ListFilteringTests(TestCase):
         cls.computers = Category.objects.create(name="Komputery")
         cls.cards = Category.objects.create(name="Karty")
         cls.phones = Category.objects.create(name="Telefony")
-        cls.computers.allowed_sub_components.add(cls.cards, cls.phones)
-        cls.desktop = Device.objects.create(
-            name="alpha desktop", category=cls.computers
+        cls.computer_model = DeviceTemplate.objects.create(
+            name="Komputer", category=cls.computers
         )
-        cls.laptop = Device.objects.create(name="Beta laptop", category=cls.computers)
-        cls.card = Device.objects.create(name="Card gamma", category=cls.cards)
-        cls.second_card = Device.objects.create(name="Card gamma 2", category=cls.cards)
-        cls.phone = Device.objects.create(name="Delta phone", category=cls.phones)
+        cls.card_model = DeviceTemplate.objects.create(name="Karta", category=cls.cards)
+        cls.phone_model = DeviceTemplate.objects.create(
+            name="Telefon", category=cls.phones
+        )
+        cls.computer_model.allowed_components.add(cls.card_model, cls.phone_model)
+        cls.desktop = Device.objects.create(
+            name="alpha desktop", category=cls.computers, template=cls.computer_model
+        )
+        cls.laptop = Device.objects.create(
+            name="Beta laptop", category=cls.computers, template=cls.computer_model
+        )
+        cls.card = Device.objects.create(
+            name="Card gamma", category=cls.cards, template=cls.card_model
+        )
+        cls.second_card = Device.objects.create(
+            name="Card gamma 2", category=cls.cards, template=cls.card_model
+        )
+        cls.phone = Device.objects.create(
+            name="Delta phone", category=cls.phones, template=cls.phone_model
+        )
         cls.desktop.components.add(cls.card, cls.second_card)
 
     def setUp(self):
@@ -75,7 +90,7 @@ class ListFilteringTests(TestCase):
 
     def test_sorting_duplicate_names_uses_stable_primary_key_order(self):
         duplicate = Device.objects.create(
-            name=self.laptop.name, category=self.computers
+            name=self.laptop.name, category=self.computers, template=self.computer_model
         )
         for sort in ("name", "-name"):
             with self.subTest(sort=sort):
@@ -102,15 +117,6 @@ class ListFilteringTests(TestCase):
             [self.laptop, self.card, self.second_card, self.phone],
         )
 
-    def test_category_component_filter_returns_each_category_only_once(self):
-        response = self.client.get(reverse("category_list"), {"components": "yes"})
-        self.assertEqual(list(response.context["categories"]), [self.computers])
-        self.assertEqual(response.context["page_obj"].paginator.count, 1)
-        response = self.client.get(reverse("category_list"), {"components": "no"})
-        self.assertEqual(
-            list(response.context["categories"]), [self.cards, self.phones]
-        )
-
     def test_device_search_filters_and_sorting_can_be_combined(self):
         response = self.client.get(
             reverse("device_list"),
@@ -128,9 +134,11 @@ class ListFilteringTests(TestCase):
 
     def test_category_search_filter_and_sorting_can_be_combined(self):
         response = self.client.get(
-            reverse("category_list"), {"q": "k", "components": "no", "sort": "-name"}
+            reverse("category_list"), {"q": "k", "sort": "-name"}
         )
-        self.assertEqual(list(response.context["categories"]), [self.cards])
+        self.assertEqual(
+            list(response.context["categories"]), [self.computers, self.cards]
+        )
 
     def test_no_matches_displays_search_message_instead_of_empty_registry_message(self):
         for name, message in (
@@ -148,7 +156,6 @@ class ListFilteringTests(TestCase):
         for name in ("device_list", "category_list"):
             for params in (
                 {"sort": "category__not_a_sort_field"},
-                {"components": "invalid"},
                 {"q": "x" * 201},
                 {"per_page": "0"},
                 {"per_page": "-10"},
@@ -177,7 +184,11 @@ class ListFilteringTests(TestCase):
         query = "extra & +"
         Device.objects.bulk_create(
             [
-                Device(name=f"{query} {number:02}", category=self.computers)
+                Device(
+                    name=f"{query} {number:02}",
+                    category=self.computers,
+                    template=self.computer_model,
+                )
                 for number in range(27)
             ]
         )
@@ -204,7 +215,7 @@ class ListFilteringTests(TestCase):
         Category.objects.bulk_create(
             [Category(name=f"Extra {number:02}") for number in range(27)]
         )
-        filters = {"q": "Extra", "components": "no", "sort": "-name", "per_page": 10}
+        filters = {"q": "Extra", "sort": "-name", "per_page": 10}
         first = self.client.get(reverse("category_list"), filters)
         self.assertEqual(len(first.context["categories"]), 10)
         self.assertEqual(first.context["page_obj"].paginator.count, 27)
@@ -223,7 +234,9 @@ class ListFilteringTests(TestCase):
 
     def test_search_treats_sql_wildcards_as_literal_characters(self):
         special = Device.objects.create(
-            name="Monitor 100%_test", category=self.computers
+            name="Monitor 100%_test",
+            category=self.computers,
+            template=self.computer_model,
         )
         response = self.client.get(reverse("device_list"), {"q": "%_"})
         self.assertEqual(list(response.context["devices"]), [special])
@@ -234,7 +247,11 @@ class ListFilteringTests(TestCase):
         )
         Device.objects.bulk_create(
             [
-                Device(name=f"Sized {number:03}", category=self.computers)
+                Device(
+                    name=f"Sized {number:03}",
+                    category=self.computers,
+                    template=self.computer_model,
+                )
                 for number in range(105)
             ]
         )

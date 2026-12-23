@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('InventoryManager', '0001_initial'),
+        ("InventoryManager", "0001_initial"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='category',
-            name='allowed_sub_components',
+            model_name="category",
+            name="allowed_sub_components",
         ),
     ]

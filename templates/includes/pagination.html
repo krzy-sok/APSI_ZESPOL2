@@ -1,5 +1,5 @@
 {% if page_obj.has_other_pages %}
-    <nav aria-label="Stronicowanie">
+    <nav class="pagination" aria-label="Stronicowanie">
         {% if page_obj.has_previous %}
             <a href="{% querystring page=page_obj.previous_page_number %}">Poprzednia</a>
         {% endif %}

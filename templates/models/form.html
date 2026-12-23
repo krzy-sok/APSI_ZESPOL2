@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}
+{% block title %}{{ title }} — Rejestr zasobów{% endblock %}
+{% block content %}
+<div class="crumb"><a href="{% url 'template_list' %}">Modele urządzeń</a> / {{ title }}</div><h1>{{ title }}</h1>
+<p>Brakuje kategorii? <a href="{% url 'category_create' %}">Dodaj kategorię</a>.</p>
+<form method="post" class="editor">{% csrf_token %}{% include 'includes/form_fields.html' %}<div class="actions"><button type="submit">Zapisz model</button><a class="btn secondary" href="{% if template %}{% url 'template_detail' template.pk %}{% else %}{% url 'template_list' %}{% endif %}">Anuluj</a></div></form>
+{% endblock %}

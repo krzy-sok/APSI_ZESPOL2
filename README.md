@@ -37,3 +37,57 @@ Automatyczne poprawki: `uv run ruff check --fix .` oraz `uv run ruff format .`.
 ### Dynamiczne formularze 
 - https://www.youtube.com/watch?v=s3T-w2jhDHE
 - https://www.youtube.com/watch?v=KVq_DjIfnBo
+
+## SCRUM-24 i SCRUM-25 — testowanie zmian
+
+### Szybki start lokalny (SQLite, bez Dockera)
+
+Wymagany jest Python 3.13+ i uv. PostgreSQL pozostaje domyślną bazą projektu.
+Na potrzeby lokalnych testów można użyć SQLite:
+
+```bash
+uv sync
+USE_SQLITE=1 uv run python manage.py migrate
+USE_SQLITE=1 uv run python manage.py runserver
+```
+
+W PowerShell ustaw wcześniej `$env:USE_SQLITE = "1"`, a następnie uruchom
+polecenia bez prefiksu `USE_SQLITE=1`. Otwórz http://127.0.0.1:8000/ i utwórz konto.
+Przy PostgreSQL skonfiguruj plik .env zgodnie z instrukcją na początku README i
+uruchom migracje przed uruchomieniem serwera.
+
+### Scenariusz akceptacyjny
+
+1. Utwórz kategorię **Komputery**.
+2. Przejdź do **Modele urządzeń → Dodaj model** i utwórz model **Laptop**.
+3. Na ekranie modelu wybierz **Dodaj parametr**, wprowadź nazwę RAM, typ Liczba,
+   jednostkę GB, zaznacz obowiązkowość i ustaw wartość domyślną 16. Zapisz.
+4. Edytuj parametr: zmień wartość na 32 i odznacz obowiązkowość. Zapisz i
+   sprawdź tabelę definicji. Wartość tekstowa dla typu Liczba jest odrzucana.
+5. Usuń definicję za pomocą potwierdzenia. Współdzielone definicje i istniejące
+   wartości urządzeń są zachowane; definicja jest usuwana z wybranego modelu.
+6. W zakładce Urządzenia dodaj urządzenie, wybierając kategorię oraz model Laptop.
+   Sprawdź listę, szczegóły, edycję, filtrowanie i usuwanie.
+
+Definicje wykorzystują istniejące relacje `allowed_parameters` i
+`mandatory_parameters` modelu DeviceTemplate. Wartość domyślna jest zapisana
+w ParameterTemplate. Typy zachowują istniejące wartości `text` i `number`;
+jednostka oraz wartość domyślna mogą być puste. Obowiązkowość dotyczy definicji
+w konkretnym modelu, a nie automatycznego tworzenia wartości w urządzeniu.
+Jeżeli istniejąca definicja jest współdzielona, jej edycja (poza obowiązkowością)
+dotyczy wszystkich powiązanych modeli — formularz wyświetla ostrzeżenie.
+Usunięcie definicji nie kasuje istniejących danych o wartościach.
+
+W ramach SCRUM-24 usunięto zależności ekranów od nieistniejącej relacji
+Category.allowed_sub_components; konfiguracja komponentów jest teraz oparta na
+DeviceTemplate. Urządzenia z chronionymi powiązaniami (naprawy, lokalizacje,
+przydziały lub wymagane komponenty) nie są usuwane.
+
+### Weryfikacja
+
+```bash
+USE_SQLITE=1 uv run python manage.py test
+USE_SQLITE=1 uv run python manage.py check
+USE_SQLITE=1 uv run python manage.py makemigrations --check --dry-run
+uv run ruff check .
+```
