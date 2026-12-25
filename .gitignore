@@ -119,3 +119,6 @@ media/
 # !**/migrations/__init__.py
 
 .env
+
+# PostgreSQL data directory bind-mounted by docker-compose.yml
+.data/
