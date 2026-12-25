@@ -1,42 +1,45 @@
 {% extends 'layout.html' %}
-
 {% block title %}Kategorie — Rejestr zasobów{% endblock %}
-
 {% block content %}
-<h1>Kategorie</h1>
-<p><a href="{% url 'category_create' %}">Dodaj kategorię</a></p>
-<form action="{% url 'category_list' %}" method="get" role="search" aria-label="Wyszukiwanie i filtrowanie kategorii">
-    {{ filter_form.as_p }}
-    <button type="submit">Zastosuj</button>
-    <a href="{% url 'category_list' %}">Wyczyść filtry</a>
+<div class="page-header"><div><h1>Kategorie</h1><p>Klasyfikuj modele i urządzenia.</p></div><a class="btn" href="{% url 'category_create' %}">+ Dodaj kategorię</a></div>
+<form class="filters" action="{% url 'category_list' %}" method="get" role="search" aria-label="Filtrowanie kategorii">
+{{ filter_form.as_p }}<div class="actions"><button type="submit">Zastosuj</button><a class="btn secondary" href="{% url 'category_list' %}">Wyczyść filtry</a></div>
 </form>
-<p>Liczba wyników: {{ page_obj.paginator.count }}</p>
+<p class="result-count">Liczba wyników: {{ page_obj.paginator.count }}</p>
 {% if categories %}
-    <table>
-        <thead>
-            <tr>
-                <th scope="col">Nazwa</th>
-                <th scope="col">Operacje</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for category in categories %}
-                <tr>
-                    <td>{{ category.name }}</td>
-                    <td>
-                        <a href="{% url 'category_update' category.pk %}">Edytuj</a>
-                        <a href="{% url 'category_delete' category.pk %}">Usuń</a>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="table-wrap">
+  <table>
+      <thead>
+        <tr>
+          <th scope="col">Nazwa</th>
+          <th scope="col">Opis</th>
+          <th scope="col">Operacje</th>
+        </tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+        <tr>
+          <td>{{ category.name }}</td>
+          <td>{{ category.description|default:"—" }}</td>
+          <td>
+            <div class="actions">
+              <a href="{% url 'category_update' category.pk %}">Edytuj</a>
+              <a class="danger-link" href="{% url 'category_delete' category.pk %}">Usuń</a>
+            </div>
+          </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% else %}
-    {% if filters_active or filter_form.errors %}
-        <p>Brak kategorii pasujących do podanych kryteriów.</p>
-    {% else %}
-        <p>Nie dodano jeszcze żadnych kategorii.</p>
-    {% endif %}
+<div class="empty">
+  {% if filters_active or filter_form.errors %}
+    Brak kategorii pasujących do podanych kryteriów.
+  {% else %}
+    Nie dodano jeszcze żadnych kategorii.
+  {% endif %}
+</div>
 {% endif %}
 {% include 'includes/pagination.html' %}
 {% endblock %}

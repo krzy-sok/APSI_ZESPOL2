@@ -1,9 +1,9 @@
 {% extends 'layout.html' %}
-
 {% block content %}
-<h1>Rejestr zasobów</h1>
-<p>Witaj, {{ user.username }}.</p>
-{% if user.is_staff %}
-    <p><a href="{% url 'admin:index' %}">Panel administracyjny</a></p>
-{% endif %}
+<div class="page-header"><div><h1>Pulpit</h1><p>Witaj, {{ user.username }}. Zarządzaj zasobami i ich modelami.</p></div><a class="btn" href="{% url 'device_create' %}">+ Dodaj urządzenie</a></div>
+<div class="grid">
+  <section class="card"><h2>Kategorie</h2><div class="metric">{{ category_count }}</div><p>Klasyfikacja zasobów.</p><a class="btn secondary" href="{% url 'category_list' %}">Przeglądaj kategorie</a></section>
+  <section class="card"><h2>Modele urządzeń</h2><div class="metric">{{ template_count }}</div><p>Komponenty i definicje parametrów.</p><a class="btn secondary" href="{% url 'template_list' %}">Przeglądaj modele</a></section>
+  <section class="card"><h2>Urządzenia</h2><div class="metric">{{ device_count }}</div><p>Rejestr konkretnych urządzeń.</p><a class="btn secondary" href="{% url 'device_list' %}">Przeglądaj urządzenia</a></section>
+</div>
 {% endblock %}

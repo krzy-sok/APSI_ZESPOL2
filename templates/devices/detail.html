@@ -1,29 +1,9 @@
 {% extends 'layout.html' %}
-
 {% block title %}{{ device.name }} — Rejestr zasobów{% endblock %}
-
 {% block content %}
-<h1>{{ device.name }}</h1>
-<p>Kategoria: {{ device.category.name }}</p>
-<p>
-    <a href="{% url 'device_update' device.pk %}">Edytuj</a>
-    <a href="{% url 'device_delete' device.pk %}">Usuń</a>
-</p>
-<h2>Komponenty</h2>
-<ul>
-    {% for component in components %}
-        <li><a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a> — {{ component.category.name }}</li>
-    {% empty %}
-        <li>Brak komponentów. Możesz je dołączyć podczas edycji urządzenia.</li>
-    {% endfor %}
-</ul>
-<h2>Urządzenia zawierające ten komponent</h2>
-<ul>
-    {% for parent in parent_devices %}
-        <li><a href="{% url 'device_detail' parent.pk %}">{{ parent.name }}</a></li>
-    {% empty %}
-        <li>To urządzenie nie jest komponentem innego urządzenia.</li>
-    {% endfor %}
-</ul>
-<p><a href="{% url 'device_list' %}">Wróć do listy urządzeń</a></p>
+<div class="crumb"><a href="{% url 'device_list' %}">Urządzenia</a> / Szczegóły</div>
+<div class="page-header"><div><h1>{{ device.name }}</h1><p>{{ device.category.name }} · {{ device.template.name }}</p></div><div class="actions"><a class="btn" href="{% url 'device_update' device.pk %}">Edytuj</a><a class="btn secondary danger-link" href="{% url 'device_delete' device.pk %}">Usuń</a></div></div>
+<section class="panel"><h2>Informacje</h2><dl><dt>Model</dt><dd><a href="{% url 'template_detail' device.template_id %}">{{ device.template.name }}</a></dd><dt>Opis</dt><dd>{{ device.description|default:"—" }}</dd><dt>Status</dt><dd>{{ device.get_status_display }}</dd><dt>Wypożyczenie</dt><dd>{{ device.can_be_leased|yesno:"Tak,Nie" }}</dd><dt>Naprawa</dt><dd>{{ device.can_be_repaired|yesno:"Tak,Nie" }}</dd></dl></section>
+<div class="grid"><section class="panel"><h2>Komponenty</h2><ul class="plain-list">{% for component in components %}<li><a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a> — {{ component.category.name }}</li>{% empty %}<li>Brak komponentów.</li>{% endfor %}</ul></section><section class="panel"><h2>Urządzenia nadrzędne</h2><ul class="plain-list">{% for parent in parent_devices %}<li><a href="{% url 'device_detail' parent.pk %}">{{ parent.name }}</a></li>{% empty %}<li>Brak urządzeń nadrzędnych.</li>{% endfor %}</ul></section></div>
+<section class="panel"><h2>Zapisane wartości parametrów</h2><dl>{% for parameter in device.parameters.all %}<dt>{{ parameter.template.name }}</dt><dd>{{ parameter.value }} {{ parameter.template.unit }}</dd>{% empty %}<dd>Brak zapisanych wartości.</dd>{% endfor %}</dl><a href="{% url 'template_detail' device.template_id %}">Definicje parametrów modelu</a></section>
 {% endblock %}

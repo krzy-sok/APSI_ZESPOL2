@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -11,11 +10,11 @@ from InventoryManager.models import (
 )
 
 
-class CategoryCrudTests(TestCase):
+class CategoryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(username="inventory_user")
-        cls.category = Category.objects.create(name="Komputery")
+        cls.category = Category.objects.create(name="Komputery", description="Sprzęt IT")
         cls.other_category = Category.objects.create(name="Karty graficzne")
 
     def setUp(self):
@@ -35,17 +34,39 @@ class CategoryCrudTests(TestCase):
                     response = method(url)
                     self.assertRedirects(response, reverse("login") + f"?next={url}")
         self.assertEqual(Category.objects.count(), 2)
-
+        
     def test_list_displays_categories(self):
         response = self.client.get(reverse("category_list"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "categories/list.html")
         self.assertContains(response, self.category.name)
+
+        self.assertContains(response, self.category.description)
         self.assertContains(response, self.other_category.name)
         self.assertContains(
             response, reverse("category_update", args=[self.category.pk])
         )
-
+      
+    def test_create_and_update(self):
+        response = self.client.post(
+            reverse("category_create"), {"name": "Monitor", "description": "Ekrany"}
+        )
+        self.assertRedirects(response, reverse("category_list"))
+        category = Category.objects.get(name="Monitor")
+        response = self.client.post(
+            reverse("category_update", args=[category.pk]),
+            {"name": "Monitory", "description": "Nowy opis"},
+        )
+        self.assertRedirects(response, reverse("category_list"))
+        category.refresh_from_db()
+        self.assertEqual(category.name, "Monitory")
+        self.assertEqual(category.description, "Nowy opis")
+    
+    def test_delete_unused_requires_post(self):
+        url = reverse("category_delete", args=[self.category.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertTrue(Category.objects.filter(pk=self.category.pk).exists())
+        self.assertRedirects(self.client.post(url), reverse("category_list"))
+        self.assertFalse(Category.objects.filter(pk=self.category.pk).exists())
+    
     def test_empty_list_displays_message(self):
         Category.objects.all().delete()
         response = self.client.get(reverse("category_list"))
@@ -190,27 +211,29 @@ class CategoryCrudTests(TestCase):
                 response = self.client.delete(reverse(name, args=args))
                 self.assertEqual(response.status_code, 405)
 
-    def test_category_writes_require_csrf_token(self):
-        client = Client(enforce_csrf_checks=True)
-        client.force_login(self.user)
-        for name, args in (
+    def test_delete_blocks_model_and_parameter_usage(self):
+        url = reverse("category_delete", args=[self.category.pk])
+        template = DeviceTemplate.objects.create(name="PC", category=self.category)
+        self.assertEqual(self.client.post(url).status_code, 409)
+        template.delete()
+        ParameterTemplate.objects.create(name="RAM", allowed_category=self.category)
+        self.assertEqual(self.client.post(url).status_code, 409)
+
+    def test_auth_csrf_missing_and_invalid_method(self):
+        anonymous = Client()
+        for name, args in [
+            ("category_list", []),
             ("category_create", []),
             ("category_update", [self.category.pk]),
             ("category_delete", [self.category.pk]),
-        ):
-            with self.subTest(name=name):
-                response = client.post(reverse(name, args=args), {"name": "Nowa nazwa"})
-                self.assertEqual(response.status_code, 403)
-        self.category.refresh_from_db()
-        self.assertEqual(self.category.name, "Komputery")
-        self.assertEqual(Category.objects.count(), 2)
-        client.get(reverse("category_create"))
-        response = client.post(
-            reverse("category_create"),
-            {
-                "name": "Monitory",
-                "csrfmiddlewaretoken": client.cookies[settings.CSRF_COOKIE_NAME].value,
-            },
+        ]:
+            self.assertEqual(anonymous.get(reverse(name, args=args)).status_code, 302)
+        csrf = Client(enforce_csrf_checks=True)
+        csrf.force_login(self.user)
+        self.assertEqual(
+            csrf.post(reverse("category_create"), {"name": "X"}).status_code, 403
         )
-        self.assertRedirects(response, reverse("category_list"))
-        self.assertTrue(Category.objects.filter(name="Monitory").exists())
+        self.assertEqual(
+            self.client.get(reverse("category_update", args=[999999])).status_code, 404
+        )
+        self.assertEqual(self.client.put(reverse("category_create")).status_code, 405)

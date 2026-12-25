@@ -24,6 +24,8 @@ class ListFilteringTests(TestCase):
         cls.phone_template = DeviceTemplate.objects.create(
             name="Szablon telefonu", description="opis", category=cls.phones
         )
+        cls.computer_template.allowed_components.add(cls.card_template, cls.phone_template)
+          
         cls.desktop = Device.objects.create(
             name="alpha desktop",
             description="opis",
