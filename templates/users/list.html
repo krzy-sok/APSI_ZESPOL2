@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+
+{% block title %}Użytkownicy — Rejestr zasobów{% endblock %}
+
+{% block content %}
+<h1>Użytkownicy</h1>
+<p><a href="{% url 'user_create' %}">Dodaj użytkownika</a></p>
+<p>Liczba kont: {{ page_obj.paginator.count }}</p>
+{% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Nazwa użytkownika</th>
+                <th scope="col">Rola</th>
+                <th scope="col">Powiązany pracownik</th>
+                <th scope="col">Status</th>
+                <th scope="col">Operacje</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in users %}
+                <tr>
+                    <td>{{ account.username }}</td>
+                    <td>{% if account.is_staff or account.is_superuser %}Administrator{% else %}Użytkownik{% endif %}</td>
+                    <td>{% if account.employee %}{{ account.employee.name }}{% else %}Brak{% endif %}</td>
+                    <td>{% if account.is_active %}Aktywne{% else %}Nieaktywne{% endif %}</td>
+                    <td><a href="{% url 'user_update' account.pk %}">Edytuj</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Brak kont użytkowników.</p>
+{% endif %}
+{% include 'includes/pagination.html' %}
+{% endblock %}

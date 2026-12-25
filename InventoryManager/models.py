@@ -1,8 +1,10 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.db.models.constraints import CheckConstraint
 from django.utils import timezone
+
+from InventoryManager.access import employee_for, is_admin
 
 
 class DeviceStatus(models.TextChoices):
@@ -29,6 +31,35 @@ class DeviceQuerySet(models.QuerySet):
             devicelease__lease_start__lte=on,
             devicelease__lease_end__gte=on,
         ).distinct()
+
+    def assigned_to(self, employee, on=None):
+        """Devices currently leased to `employee` or where `employee` is responsible.
+
+        `on` defaults to today (local date). Each device appears at most once.
+        """
+        if employee is None:
+            return self.none()
+        on = on or timezone.localdate()
+        active_lease = DeviceLease.objects.filter(
+            device_id=OuterRef("pk"),
+            lessee_employee=employee,
+            lease_start__lte=on,
+            lease_end__gte=on,
+        )
+        return self.filter(Q(responsible_employee=employee) | Exists(active_lease))
+
+    def visible_to(self, user, on=None):
+        """Devices `user` is allowed to view.
+
+        Admins see all devices; regular users see only devices their linked
+        Employee currently leases or is responsible for; anonymous or unlinked
+        regular users see none.
+        """
+        if user is None or not user.is_authenticated:
+            return self.none()
+        if is_admin(user):
+            return self
+        return self.assigned_to(employee_for(user), on=on)
 
 
 class Category(models.Model):
@@ -131,6 +162,14 @@ class Device(models.Model):
 
     components = models.ManyToManyField("self", symmetrical=False, blank=True)
     parameters = models.ManyToManyField(Parameter, symmetrical=False, blank=True)
+    responsible_employee = models.ForeignKey(
+        "Employee",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="responsible_devices",
+        verbose_name="Osoba odpowiedzialna",
+    )
 
     objects = DeviceQuerySet.as_manager()
 

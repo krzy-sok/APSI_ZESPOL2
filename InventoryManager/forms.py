@@ -1,8 +1,25 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
+from django.db.models import Q
+from django.db.models.functions import Lower
 
-from .models import Category, Device, DeviceReport, DeviceTemplate
+from InventoryManager.access import employee_for, is_admin
+from InventoryManager.models import (
+    Category,
+    Device,
+    DeviceReport,
+    DeviceTemplate,
+    Employee,
+)
+
+User = get_user_model()
 
 PAGE_SIZE_CHOICES = [(size, str(size)) for size in (10, 25, 50, 100)]
+ROLE_CHOICES = [
+    ("user", "Użytkownik"),
+    ("admin", "Administrator"),
+]
 
 
 class CategoryListForm(forms.Form):
@@ -58,9 +75,13 @@ class DeviceListForm(forms.Form):
         initial=25,
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, categories_queryset=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["category"].queryset = Category.objects.order_by("name", "pk")
+        self.fields["category"].queryset = (
+            categories_queryset
+            if categories_queryset is not None
+            else Category.objects.order_by("name", "pk")
+        )
 
 
 class CategoryForm(forms.ModelForm):
@@ -88,17 +109,28 @@ class DeviceForm(forms.ModelForm):
 
     class Meta:
         model = Device
-        fields = ["name", "category", "template", "components"]
+        fields = [
+            "name",
+            "category",
+            "template",
+            "responsible_employee",
+            "components",
+        ]
         labels = {
             "name": "Nazwa",
             "category": "Kategoria",
             "template": "Szablon",
+            "responsible_employee": "Osoba odpowiedzialna",
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = Category.objects.order_by("name", "pk")
         self.fields["template"].queryset = DeviceTemplate.objects.order_by("name", "pk")
+        self.fields["responsible_employee"].queryset = Employee.objects.order_by(
+            Lower("name"), "pk"
+        )
+        self.fields["responsible_employee"].empty_label = "Brak"
         components = Device.objects.select_related("category").order_by("name", "pk")
         if self.instance.pk:
             components = components.exclude(pk=self.instance.pk)
@@ -133,3 +165,96 @@ class DeviceReportForm(forms.ModelForm):
     class Meta:
         model = DeviceReport
         fields = ["title", "description"]
+
+
+class AdminUserCreateForm(UserCreationForm):
+    role = forms.ChoiceField(label="Rola", choices=ROLE_CHOICES, initial="user")
+    employee = forms.ModelChoiceField(
+        queryset=Employee.objects.none(),
+        required=False,
+        label="Powiązany pracownik",
+        empty_label="Brak powiązania",
+        help_text="Opcjonalnie powiąż konto z pracownikiem z rejestru.",
+    )
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["employee"].queryset = Employee.objects.filter(
+            account__isnull=True
+        ).order_by(Lower("name"), "pk")
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        is_admin_role = self.cleaned_data["role"] == "admin"
+        user.is_staff = is_admin_role
+        user.is_superuser = is_admin_role
+        if commit:
+            user.save()
+            employee = self.cleaned_data.get("employee")
+            if employee is not None:
+                employee.account = user
+                employee.save(update_fields=["account"])
+        return user
+
+
+class AdminUserUpdateForm(forms.ModelForm):
+    role = forms.ChoiceField(label="Rola", choices=ROLE_CHOICES)
+    employee = forms.ModelChoiceField(
+        queryset=Employee.objects.none(),
+        required=False,
+        label="Powiązany pracownik",
+        empty_label="Brak powiązania",
+    )
+
+    class Meta:
+        model = User
+        fields = ["username", "is_active"]
+        labels = {
+            "username": "Nazwa użytkownika",
+            "is_active": "Konto aktywne",
+        }
+
+    def __init__(self, *args, acting_user=None, **kwargs):
+        self.acting_user = acting_user
+        super().__init__(*args, **kwargs)
+        self.fields["role"].initial = "admin" if is_admin(self.instance) else "user"
+        self.fields["employee"].queryset = Employee.objects.filter(
+            Q(account__isnull=True) | Q(account=self.instance)
+        ).order_by(Lower("name"), "pk")
+        self.fields["employee"].initial = employee_for(self.instance)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if self.acting_user is not None and self.instance.pk == self.acting_user.pk:
+            if cleaned_data.get("role") != "admin":
+                self.add_error(
+                    "role",
+                    "Nie możesz odebrać uprawnień administratora własnemu kontu.",
+                )
+            if not cleaned_data.get("is_active"):
+                self.add_error(
+                    "is_active",
+                    "Nie możesz dezaktywować własnego konta.",
+                )
+        return cleaned_data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        is_admin_role = self.cleaned_data["role"] == "admin"
+        user.is_staff = is_admin_role
+        user.is_superuser = is_admin_role
+        if commit:
+            user.save()
+            selected = self.cleaned_data.get("employee")
+            current = Employee.objects.filter(account=user)
+            if selected is None:
+                current.update(account=None)
+            else:
+                current.exclude(pk=selected.pk).update(account=None)
+                selected.account = user
+                selected.save(update_fields=["account"])
+        return user

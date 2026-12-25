@@ -6,7 +6,7 @@
 <h1>Mój sprzęt</h1>
 {% if employee is None %}
 <p>Twoje konto nie jest powiązane z pracownikiem. Skontaktuj się z administratorem.</p>
-{% elif not leases %}
+{% elif not items %}
 <p>Nie masz obecnie przydzielonego sprzętu.</p>
 {% else %}
 <table>
@@ -14,6 +14,7 @@
         <tr>
             <th>Nazwa</th>
             <th>Kategoria</th>
+            <th>Rola</th>
             <th>Przydział od</th>
             <th>Przydział do</th>
             <th>Tytuł przydziału</th>
@@ -22,15 +23,16 @@
         </tr>
     </thead>
     <tbody>
-        {% for lease in leases %}
+        {% for item in items %}
         <tr>
-            <td><a href="{% url 'device_detail' lease.device.pk %}">{{ lease.device.name }}</a></td>
-            <td>{{ lease.device.category.name }}</td>
-            <td>{{ lease.lease_start|date:"Y-m-d" }}</td>
-            <td>{{ lease.lease_end|date:"Y-m-d" }}</td>
-            <td>{{ lease.title }}</td>
-            <td>{% if lease.open_reports %}{{ lease.open_reports }}{% else %}—{% endif %}</td>
-            <td><a href="{% url 'report_device_problem' lease.device.pk %}">Zgłoś problem</a></td>
+            <td><a href="{% url 'device_detail' item.device.pk %}">{{ item.device.name }}</a></td>
+            <td>{{ item.device.category.name }}</td>
+            <td>{{ item.role_label }}</td>
+            <td>{% if item.lease %}{{ item.lease.lease_start|date:"Y-m-d" }}{% else %}—{% endif %}</td>
+            <td>{% if item.lease %}{{ item.lease.lease_end|date:"Y-m-d" }}{% else %}—{% endif %}</td>
+            <td>{% if item.lease %}{{ item.lease.title }}{% else %}—{% endif %}</td>
+            <td>{% if item.open_reports %}{{ item.open_reports }}{% else %}—{% endif %}</td>
+            <td><a href="{% url 'report_device_problem' item.device.pk %}">Zgłoś problem</a></td>
         </tr>
         {% endfor %}
     </tbody>

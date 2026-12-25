@@ -14,7 +14,9 @@ from InventoryManager.models import (
 class CategoryCrudTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.user = get_user_model().objects.create_user(username="inventory_user")
+        cls.user = get_user_model().objects.create_user(
+            username="inventory_admin", is_staff=True
+        )
         cls.category = Category.objects.create(name="Komputery")
         cls.other_category = Category.objects.create(name="Karty graficzne")
 

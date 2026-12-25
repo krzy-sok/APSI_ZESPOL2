@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+
+{% block title %}Brak uprawnień — Rejestr zasobów{% endblock %}
+
+{% block content %}
+<h1>Brak uprawnień</h1>
+<p>Ta strona jest dostępna wyłącznie dla administratora.</p>
+<p><a href="{% url 'home' %}">Wróć na stronę główną</a></p>
+{% endblock %}

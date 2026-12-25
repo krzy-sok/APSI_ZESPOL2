@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import (
+from InventoryManager.models import (
     Category,
     Device,
     DeviceLease,
@@ -15,7 +15,6 @@ from .models import (
 
 # Register your models here.
 admin.site.register(Category)
-admin.site.register(Device)
 admin.site.register(DeviceTemplate)
 
 admin.site.register(DeviceLease)
@@ -24,6 +23,15 @@ admin.site.register(ParameterTemplate)
 admin.site.register(Parameter)
 
 admin.site.register(DeviceLocation)
+
+
+@admin.register(Device)
+class DeviceAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "template", "responsible_employee", "status")
+    list_filter = ("status", "category")
+    search_fields = ("name", "responsible_employee__name")
+    autocomplete_fields = ("responsible_employee",)
+    list_select_related = ("category", "template", "responsible_employee")
 
 
 @admin.register(Employee)

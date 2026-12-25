@@ -4,7 +4,9 @@
 
 {% block content %}
 <h1>Urządzenia</h1>
-<p><a href="{% url 'device_create' %}">Dodaj urządzenie</a></p>
+{% if is_admin %}
+    <p><a href="{% url 'device_create' %}">Dodaj urządzenie</a></p>
+{% endif %}
 <form action="{% url 'device_list' %}" method="get" role="search" aria-label="Wyszukiwanie i filtrowanie urządzeń">
     {{ filter_form.as_p }}
     <button type="submit">Zastosuj</button>
@@ -17,8 +19,11 @@
             <tr>
                 <th scope="col">Nazwa</th>
                 <th scope="col">Kategoria</th>
+                <th scope="col">Osoba odpowiedzialna</th>
                 <th scope="col">Komponenty</th>
-                <th scope="col">Operacje</th>
+                {% if is_admin %}
+                    <th scope="col">Operacje</th>
+                {% endif %}
             </tr>
         </thead>
         <tbody>
@@ -26,17 +31,24 @@
                 <tr>
                     <td><a href="{% url 'device_detail' device.pk %}">{{ device.name }}</a></td>
                     <td>{{ device.category.name }}</td>
+                    <td>{{ device.responsible_employee.name|default:"Brak" }}</td>
                     <td>
                         {% for component in device.components.all %}
-                            <a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a>{% if not forloop.last %}, {% endif %}
+                            {% if is_admin or component.pk in visible_component_ids %}
+                                <a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a>{% if not forloop.last %}, {% endif %}
+                            {% else %}
+                                {{ component.name }}{% if not forloop.last %}, {% endif %}
+                            {% endif %}
                         {% empty %}
                             Brak
                         {% endfor %}
                     </td>
-                    <td>
-                        <a href="{% url 'device_update' device.pk %}">Edytuj</a>
-                        <a href="{% url 'device_delete' device.pk %}">Usuń</a>
-                    </td>
+                    {% if is_admin %}
+                        <td>
+                            <a href="{% url 'device_update' device.pk %}">Edytuj</a>
+                            <a href="{% url 'device_delete' device.pk %}">Usuń</a>
+                        </td>
+                    {% endif %}
                 </tr>
             {% endfor %}
         </tbody>
@@ -44,8 +56,10 @@
 {% else %}
     {% if filters_active or filter_form.errors %}
         <p>Brak urządzeń pasujących do podanych kryteriów.</p>
-    {% else %}
+    {% elif is_admin %}
         <p>Nie dodano jeszcze żadnych urządzeń.</p>
+    {% else %}
+        <p>Nie masz przypisanych żadnych urządzeń.</p>
     {% endif %}
 {% endif %}
 {% include 'includes/pagination.html' %}
