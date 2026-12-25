@@ -4,6 +4,8 @@
 import os
 import sys
 
+import django
+
 
 def main():
     """Run administrative tasks."""
@@ -16,8 +18,12 @@ def main():
             "available on your PYTHONPATH environment variable? Did you "
             "forget to activate a virtual environment?"
         ) from exc
-    execute_from_command_line(sys.argv)
-
+    try:
+        execute_from_command_line(sys.argv)
+    except django.db.utils.OperationalError as ex:
+        print(f"Error dropping database: {ex}")
+        print("Ensure to delete the database manually")
+        print("Test database should be dropped before another test run.")
 
 if __name__ == "__main__":
     main()
