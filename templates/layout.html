@@ -337,6 +337,7 @@
     <nav class="navigation">
         <a href="{% url 'home' %}">Rejestr zasobów</a>
         {% if user.is_authenticated %}
+            <a href="{% url 'my_devices' %}">Mój sprzęt</a>
             <a href="{% url 'category_list' %}">Kategorie</a>
             <a href="{% url 'device_list' %}">Urządzenia</a>
             <span>Zalogowano jako {{ user.username }}</span>
