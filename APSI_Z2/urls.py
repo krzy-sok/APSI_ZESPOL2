@@ -54,6 +54,7 @@ urlpatterns = [
         "models/<int:pk>/parameters/<int:parameter_pk>/delete/",
         views.parameter_delete,
         name="parameter_delete",
+    ),
     path("me/devices/", views.my_devices, name="my_devices"),
     path(
         "me/devices/<int:pk>/report/",
@@ -64,5 +65,5 @@ urlpatterns = [
     path("devices/add/", views.device_create, name="device_create"),
     path("devices/<int:pk>/", views.device_detail, name="device_detail"),
     path("devices/<int:pk>/edit/", views.device_update, name="device_update"),
-    path("devices/<int:pk>/delete/", views.device_delete, name="device_delete"),
+    path("devices/<int:pk>/delete/", views.device_delete, name="device_delete")
 ]
