@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 from django import forms
 from django.db.models import Q
 
-from .models import Category, Device, DeviceTemplate, ParameterTemplate, ParameterType
+from .models import Category, Device, DeviceReport, DeviceTemplate, ParameterTemplate, ParameterType
 
 PAGE_SIZE_CHOICES = [(size, str(size)) for size in (10, 25, 50, 100)]
 
@@ -167,6 +167,7 @@ class DeviceForm(forms.ModelForm):
             "name": "Nazwa",
             "description": "Opis",
             "category": "Kategoria",
+            "template": "Szablon",
             "template": "Model urządzenia",
             "status": "Status",
             "can_be_leased": "Można wypożyczyć",
@@ -342,3 +343,12 @@ class ParameterDefinitionForm(forms.ModelForm):
                         )
                         break
         return data
+
+      
+class DeviceReportForm(forms.ModelForm):
+    """Only title and description come from the user; the view sets the rest."""
+
+    class Meta:
+        model = DeviceReport
+        fields = ["title", "description"]
+

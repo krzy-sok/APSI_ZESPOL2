@@ -11,19 +11,32 @@
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
 <header class="topbar">
-  <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">R</span> Rejestr zasobów</a>
-  {% if user.is_authenticated %}
-  <nav class="navigation" aria-label="Nawigacja główna">
-    <a href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Pulpit</a>
-    <a href="{% url 'category_list' %}" {% if '/categories/' in request.path %}aria-current="page"{% endif %}>Kategorie</a>
-    <a href="{% url 'template_list' %}" {% if '/models/' in request.path %}aria-current="page"{% endif %}>Modele urządzeń</a>
-    <a href="{% url 'device_list' %}" {% if '/devices/' in request.path %}aria-current="page"{% endif %}>Urządzenia</a>
-    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administracja</a>{% endif %}
-  </nav>
-  <div class="account"><span>{{ user.username }}</span><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn ghost" type="submit">Wyloguj się</button></form></div>
-  {% else %}
-  <nav class="navigation" aria-label="Konto"><a href="{% url 'login' %}">Zaloguj się</a><a href="{% url 'register' %}">Utwórz konto</a></nav>
-  {% endif %}
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">R</span> 
+        Rejestr zasobów
+    </a>
+
+      <nav class="navigation" aria-label="Nawigacja główna">
+        <a href="{% url 'home' %}">Rejestr zasobów</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_devices' %}" {% if '/me/devices/' in request.path %}aria-current="page"{% endif %}>Mój sprzęt</a>
+            <a href="{% url 'template_list' %}" {% if '/models/' in request.path %}aria-current="page"{% endif %}>Modele urządzeń</a>
+            <a href="{% url 'category_list' %}" {% if '/categories/' in request.path %}aria-current="page"{% endif %}>Kategorie</a>
+            <a href="{% url 'device_list' %}" {% if '/devices/' in request.path %}aria-current="page"{% endif %}>Urządzenia</a>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administracja</a>{% endif %}
+            <div class="account">
+              <span>Zalogowano jako {{ user.username }}</span>
+              <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}<button class="btn ghost" type="submit">Wyloguj się</button>
+              </form>
+            </div>
+        {% else %}
+          <nav class="navigation" aria-label="Konto">
+            <a href="{% url 'login' %}">Zaloguj się</a>
+            <a href="{% url 'register' %}">Utwórz konto</a>
+        </nav>
+        {% endif %}
+    </nav>
+
 </header>
 <main id="main" class="container {% if not user.is_authenticated %}auth-container{% endif %}">
   {% if messages %}<ul class="messages" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}

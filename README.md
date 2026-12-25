@@ -1,9 +1,16 @@
 ## Jak uruchomić serwer?
 
 - uzupełnij pola w pliku ```.env-template``` i mznień jego nazwę na ```.env```
-- uruchom ```docker-compose up``` jesli pojawia się błąd ```permission denied while trying to connect to the docker API ``` uruchom jako root
+- uruchom bazę przez ```docker compose up -d```, jeśli pojawia się błąd ```permission denied while trying to connect to the docker API ``` uruchom jako root
 - zainstaluj narzędzie uv albo stwórz środowisko i uruchom wirtualne oraz zainstaluj zależności przez ```pip install .```
 - uruchom projekt przez ```uv run manage.py migrate && uv run manage.py runserver``` lub ```python -m manage.py migrate && python -m run manage.py runserver```
+
+## Gdzie jest baza?
+- dane Postgresa (wersja 18) leżą w `.data/postgres/` w katalogu projektu, więc nie znikają po usunięciu kontenera ani nawet Dockera
+- kopia: `docker compose exec db pg_dump -U <user> <baza> > backup.sql` (user i baza z `.env`)
+- przywrócenie kopii: `docker compose exec -T db psql -U <user> -d <baza> < backup.sql`
+- reset bazy: `docker compose down` i `sudo rm -rf .data/postgres`
+- na Windowsie trzymaj repo w WSL, bo Postgres może nie wystartować
 
 ## Jak wejść na stronę administracyjną?
 - dodaj superusera przez `uv run manage.py createsuperuser` albo `python manage.py createsuperuser`

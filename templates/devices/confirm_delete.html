@@ -3,9 +3,35 @@
 {% block content %}
 <h1>Usuń urządzenie „{{ device.name }}”</h1>
 <section class="panel">
-{% if in_use %}<div class="notice danger-notice">Nie można usunąć urządzenia: jest powiązane z chronionymi wpisami lub jest obowiązkowym komponentem.</div>{% else %}<p>Czy na pewno chcesz usunąć to urządzenie? Jego komponenty pozostaną w rejestrze.</p>{% endif %}
-{% if parent_devices %}<p>Urządzenia nadrzędne:</p><ul>{% for parent in parent_devices %}<li>{{ parent.name }}</li>{% endfor %}</ul>{% endif %}
-<h2>Powiązane wpisy</h2><dl>{% for label, count in related_records.items %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}</dl>
-<div class="actions">{% if not in_use %}<form method="post">{% csrf_token %}<button class="danger" type="submit">Potwierdź usunięcie</button></form>{% endif %}<a class="btn secondary" href="{% url 'device_detail' device.pk %}">Anuluj</a></div>
+{% if in_use %}
+  <div class="notice danger-notice">Nie można usunąć urządzenia, które ma powiązane przydziały, naprawy, lokalizacje lub zgłoszenia.</div>
+{% else %}
+  <p>Czy na pewno chcesz usunąć to urządzenie? Jego komponenty pozostaną w rejestrze jako osobne urządzenia.
+</p>
+{% endif %}
+{% if parent_devices %}
+  <p>Urządzenie zostanie odłączone od:</p>
+  <ul>
+    {% for parent in parent_devices %}
+      <li>{{ parent.name }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<h2>Powiązane wpisy</h2>
+<dl> 
+  {% for label, count in related_records.items %}
+    <dt>{{ label }}</dt>
+    <dd>{{ count }}</dd>
+  {% endfor %}
+</dl>
+<div class="actions">
+  {% if not in_use %}
+    <form method="post">
+      {% csrf_token %}<button class="danger" type="submit">Potwierdź usunięcie</button>
+  </form>
+  {% endif %}
+  <a class="btn secondary" href="{% url 'device_detail' device.pk %}">Anuluj</a>
+</div>
 </section>
+
 {% endblock %}

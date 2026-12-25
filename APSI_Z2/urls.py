@@ -54,6 +54,11 @@ urlpatterns = [
         "models/<int:pk>/parameters/<int:parameter_pk>/delete/",
         views.parameter_delete,
         name="parameter_delete",
+    path("me/devices/", views.my_devices, name="my_devices"),
+    path(
+        "me/devices/<int:pk>/report/",
+        views.report_device_problem,
+        name="report_device_problem",
     ),
     path("devices/", views.device_list, name="device_list"),
     path("devices/add/", views.device_create, name="device_create"),

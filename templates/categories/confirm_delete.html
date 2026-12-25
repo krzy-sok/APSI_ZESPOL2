@@ -3,9 +3,21 @@
 {% block content %}
 <h1>Usuń kategorię „{{ category.name }}”</h1>
 <section class="panel">
-{% if in_use %}<div class="notice danger-notice">Nie można usunąć kategorii przypisanej do urządzeń, modeli lub definicji parametrów.</div>
-{% else %}<p>Czy na pewno chcesz usunąć tę kategorię? Tej operacji nie można cofnąć.</p>
-<form method="post">{% csrf_token %}<button class="danger" type="submit">Potwierdź usunięcie</button></form>{% endif %}
-<div class="actions"><a class="btn secondary" href="{% url 'category_list' %}">Wróć do listy</a></div>
+{% if in_use %}
+  <div class="notice danger-notice">
+    Nie można usunąć kategorii przypisanej do urządzeń, szablonów urządzeń lub szablonów parametrów. Najpierw zmień ich kategorię.
+  </div>
+{% else %}
+  <p>Czy na pewno chcesz usunąć tę kategorię? Tej operacji nie można cofnąć.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="danger" type="submit">
+      Potwierdź usunięcie
+    </button>
+  </form>
+{% endif %}
+<div class="actions">
+  <a class="btn secondary" href="{% url 'category_list' %}">Wróć do listy</a>
+</div>
 </section>
 {% endblock %}

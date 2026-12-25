@@ -15,28 +15,46 @@ class ListFilteringTests(TestCase):
         cls.computers = Category.objects.create(name="Komputery")
         cls.cards = Category.objects.create(name="Karty")
         cls.phones = Category.objects.create(name="Telefony")
-        cls.computer_model = DeviceTemplate.objects.create(
-            name="Komputer", category=cls.computers
+        cls.computer_template = DeviceTemplate.objects.create(
+            name="Szablon komputera", description="opis", category=cls.computers
         )
-        cls.card_model = DeviceTemplate.objects.create(name="Karta", category=cls.cards)
-        cls.phone_model = DeviceTemplate.objects.create(
-            name="Telefon", category=cls.phones
+        cls.card_template = DeviceTemplate.objects.create(
+            name="Szablon karty", description="opis", category=cls.cards
         )
-        cls.computer_model.allowed_components.add(cls.card_model, cls.phone_model)
+        cls.phone_template = DeviceTemplate.objects.create(
+            name="Szablon telefonu", description="opis", category=cls.phones
+        )
+        cls.computer_template.allowed_components.add(cls.card_template, cls.phone_template)
+          
         cls.desktop = Device.objects.create(
-            name="alpha desktop", category=cls.computers, template=cls.computer_model
+            name="alpha desktop",
+            description="opis",
+            category=cls.computers,
+            template=cls.computer_template,
         )
         cls.laptop = Device.objects.create(
-            name="Beta laptop", category=cls.computers, template=cls.computer_model
+            name="Beta laptop",
+            description="opis",
+            category=cls.computers,
+            template=cls.computer_template,
         )
         cls.card = Device.objects.create(
-            name="Card gamma", category=cls.cards, template=cls.card_model
+            name="Card gamma",
+            description="opis",
+            category=cls.cards,
+            template=cls.card_template,
         )
         cls.second_card = Device.objects.create(
-            name="Card gamma 2", category=cls.cards, template=cls.card_model
+            name="Card gamma 2",
+            description="opis",
+            category=cls.cards,
+            template=cls.card_template,
         )
         cls.phone = Device.objects.create(
-            name="Delta phone", category=cls.phones, template=cls.phone_model
+            name="Delta phone",
+            description="opis",
+            category=cls.phones,
+            template=cls.phone_template,
         )
         cls.desktop.components.add(cls.card, cls.second_card)
 
@@ -90,7 +108,10 @@ class ListFilteringTests(TestCase):
 
     def test_sorting_duplicate_names_uses_stable_primary_key_order(self):
         duplicate = Device.objects.create(
-            name=self.laptop.name, category=self.computers, template=self.computer_model
+            name=self.laptop.name,
+            description="opis",
+            category=self.computers,
+            template=self.computer_template,
         )
         for sort in ("name", "-name"):
             with self.subTest(sort=sort):
@@ -132,7 +153,7 @@ class ListFilteringTests(TestCase):
             response.context["filter_form"].cleaned_data["category"], self.computers
         )
 
-    def test_category_search_filter_and_sorting_can_be_combined(self):
+    def test_category_search_and_sorting_can_be_combined(self):
         response = self.client.get(
             reverse("category_list"), {"q": "k", "sort": "-name"}
         )
@@ -153,15 +174,19 @@ class ListFilteringTests(TestCase):
     def test_invalid_filter_values_show_errors_without_exposing_unfiltered_results(
         self,
     ):
-        for name in ("device_list", "category_list"):
-            for params in (
-                {"sort": "category__not_a_sort_field"},
-                {"q": "x" * 201},
-                {"per_page": "0"},
-                {"per_page": "-10"},
-                {"per_page": "999999"},
-                {"per_page": "invalid"},
-            ):
+        common_invalid = (
+            {"sort": "category__not_a_sort_field"},
+            {"q": "x" * 201},
+            {"per_page": "0"},
+            {"per_page": "-10"},
+            {"per_page": "999999"},
+            {"per_page": "invalid"},
+        )
+        for name, extra in (
+            ("device_list", ({"components": "invalid"},)),
+            ("category_list", ()),
+        ):
+            for params in (*common_invalid, *extra):
                 with self.subTest(name=name, params=params):
                     response = self.client.get(reverse(name), params)
                     self.assertEqual(response.status_code, 200)
@@ -186,8 +211,9 @@ class ListFilteringTests(TestCase):
             [
                 Device(
                     name=f"{query} {number:02}",
+                    description="opis",
                     category=self.computers,
-                    template=self.computer_model,
+                    template=self.computer_template,
                 )
                 for number in range(27)
             ]
@@ -235,8 +261,9 @@ class ListFilteringTests(TestCase):
     def test_search_treats_sql_wildcards_as_literal_characters(self):
         special = Device.objects.create(
             name="Monitor 100%_test",
+            description="opis",
             category=self.computers,
-            template=self.computer_model,
+            template=self.computer_template,
         )
         response = self.client.get(reverse("device_list"), {"q": "%_"})
         self.assertEqual(list(response.context["devices"]), [special])
@@ -249,8 +276,9 @@ class ListFilteringTests(TestCase):
             [
                 Device(
                     name=f"Sized {number:03}",
+                    description="opis",
                     category=self.computers,
-                    template=self.computer_model,
+                    template=self.computer_template,
                 )
                 for number in range(105)
             ]
