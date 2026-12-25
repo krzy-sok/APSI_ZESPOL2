@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+
+{% block title %}Duplikuj urządzenie — Rejestr zasobów{% endblock %}
+
+{% block content %}
+<h1>{{title}}</h1>
+<p>Kopia nie będzie miała komponentów ani osoby odpowiedzialnej. Możesz je dodać później, edytując kopię.</p>
+{% if has_parameters %}
+    <p><strong>Uwaga:</strong> wartości parametrów, także numer seryjny, zostaną skopiowane bez zmian. Na razie można je poprawić tylko w panelu administracyjnym.</p>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Duplikuj</button>
+</form>
+<p><a href="{% url 'device_detail' device.pk %}">Anuluj</a></p>
+{% endblock %}

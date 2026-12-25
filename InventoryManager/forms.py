@@ -84,6 +84,12 @@ class DeviceListForm(forms.Form):
         )
 
 
+class DeviceCloneForm(forms.Form):
+    """Only the name comes from the user for now. Device.clone() sets the rest."""
+
+    name = forms.CharField(label="Nazwa kopii")
+
+
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category

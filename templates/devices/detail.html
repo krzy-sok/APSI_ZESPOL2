@@ -10,6 +10,7 @@
 <p>
     {% if is_admin %}
         <a href="{% url 'device_update' device.pk %}">Edytuj</a>
+        <a href="{% url 'device_clone' device.pk %}">Duplikuj</a>
         <a href="{% url 'device_delete' device.pk %}">Usuń</a>
     {% endif %}
     {% if can_report %}
