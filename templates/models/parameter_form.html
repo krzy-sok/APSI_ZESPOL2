@@ -1,0 +1,8 @@
+{% extends 'layout.html' %}
+{% block title %}{{ title }} — Rejestr zasobów{% endblock %}
+{% block content %}
+<div class="crumb"><a href="{% url 'template_list' %}">Modele urządzeń</a> / <a href="{% url 'template_detail' template.pk %}">{{ template.name }}</a></div>
+<h1>{{ title }}</h1><p>Model: {{ template.name }} · {{ template.category }}</p>
+{% if shared %}<div class="notice">Definicja jest współdzielona przez inne modele. Edycja nazwy, typu, jednostki, opisu i wartości domyślnej wpłynie również na te modele. Obowiązkowość dotyczy tylko bieżącego modelu.</div>{% endif %}
+<form method="post" class="editor">{% csrf_token %}{% include 'includes/form_fields.html' %}<div class="actions"><button type="submit">Zapisz parametr</button><a class="btn secondary" href="{% url 'template_detail' template.pk %}">Anuluj</a></div></form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}
+{% block title %}Usuń definicję parametru — Rejestr zasobów{% endblock %}
+{% block content %}
+<h1>Usuń parametr „{{ parameter.name }}”</h1>
+<section class="panel"><p>Czy na pewno chcesz usunąć tę definicję z modelu „{{ template.name }}”? Istniejące wartości oraz powiązania z innymi modelami pozostaną zachowane.</p>
+<form method="post">{% csrf_token %}<div class="actions"><button type="submit" class="danger">Potwierdź usunięcie</button><a class="btn secondary" href="{% url 'template_detail' template.pk %}">Anuluj</a></div></form></section>
+{% endblock %}

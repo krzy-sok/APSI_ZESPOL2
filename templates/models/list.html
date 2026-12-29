@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% block title %}Modele urządzeń — Rejestr zasobów{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Modele urządzeń</h1><p>Zarządzaj konfiguracją modeli i definicjami parametrów.</p></div><a class="btn" href="{% url 'template_create' %}">+ Dodaj model</a></div>
+<form class="filters" method="get" role="search"><p><label for="q">Szukaj po nazwie</label><input id="q" name="q" value="{{ q }}"></p><div class="actions"><button type="submit">Szukaj</button><a class="btn secondary" href="{% url 'template_list' %}">Wyczyść</a></div></form>
+<p class="result-count">Liczba wyników: {{ page_obj.paginator.count }}</p>
+{% if templates %}<div class="table-wrap"><table><thead><tr><th scope="col">Nazwa</th><th scope="col">Kategoria</th><th scope="col">Opis</th><th scope="col">Status</th><th scope="col">Operacje</th></tr></thead><tbody>
+{% for template in templates %}<tr><td><a href="{% url 'template_detail' template.pk %}">{{ template.name }}</a></td><td>{{ template.category }}</td><td>{{ template.description|default:"—" }}</td><td><span class="tag {% if not template.is_active %}inactive{% endif %}">{{ template.is_active|yesno:"Aktywny,Nieaktywny" }}</span></td><td><div class="actions"><a href="{% url 'template_detail' template.pk %}">Parametry</a><a href="{% url 'template_update' template.pk %}">Edytuj</a></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">Brak modeli urządzeń.</div>{% endif %}
+{% include 'includes/pagination.html' %}
+{% endblock %}

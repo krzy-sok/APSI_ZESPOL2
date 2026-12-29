@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% block title %}{{ template.name }} — Rejestr zasobów{% endblock %}
+{% block content %}
+<div class="crumb"><a href="{% url 'template_list' %}">Modele urządzeń</a> / Szczegóły</div>
+<div class="page-header"><div><h1>{{ template.name }}</h1><p>{{ template.category }} · {{ template.is_active|yesno:"Aktywny,Nieaktywny" }}</p></div><a class="btn secondary" href="{% url 'template_update' template.pk %}">Edytuj model</a></div>
+<section class="panel"><h2>Informacje o modelu</h2><dl><dt>Opis</dt><dd>{{ template.description|default:"—" }}</dd><dt>Obowiązkowe komponenty</dt><dd>{% for item in template.mandatory_components.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% empty %}Brak{% endfor %}</dd><dt>Dozwolone komponenty</dt><dd>{% for item in template.allowed_components.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% empty %}Brak{% endfor %}</dd></dl></section>
+<div class="page-header"><div><h2>Definicje parametrów</h2><p>Właściwości, które opisują urządzenia tego modelu.</p></div><a class="btn" href="{% url 'parameter_create' template.pk %}">+ Dodaj parametr</a></div>
+{% if definitions %}<div class="table-wrap"><table><thead><tr><th scope="col">Nazwa</th><th scope="col">Typ</th><th scope="col">Jednostka</th><th scope="col">Obowiązkowy</th><th scope="col">Wartość domyślna</th><th scope="col">Operacje</th></tr></thead><tbody>
+{% for parameter, required in definitions %}<tr><td>{{ parameter.name }}{% if parameter.description %}<div class="helptext">{{ parameter.description }}</div>{% endif %}</td><td>{% if parameter.parameter_type == 'number' %}Liczba{% else %}Tekst{% endif %}</td><td>{{ parameter.unit|default:"—" }}</td><td><span class="tag {% if not required %}inactive{% endif %}">{{ required|yesno:"Tak,Nie" }}</span></td><td>{{ parameter.default_value|default:"—" }}</td><td><div class="actions"><a href="{% url 'parameter_update' template.pk parameter.pk %}">Edytuj</a><a class="danger-link" href="{% url 'parameter_delete' template.pk parameter.pk %}">Usuń</a></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">Ten model nie ma jeszcze definicji parametrów.</div>{% endif %}
+{% endblock %}

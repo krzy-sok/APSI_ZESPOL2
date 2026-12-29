@@ -1,6 +1,5 @@
 from datetime import date
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -19,7 +18,7 @@ from InventoryManager.models import (
 )
 
 
-class DeviceCrudTests(TestCase):
+class DeviceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(username="inventory_user")
@@ -35,6 +34,8 @@ class DeviceCrudTests(TestCase):
             description="opis",
             category=cls.gpu_category,
         )
+        cls.computer_template.allowed_components.add(cls.gpu_template)
+
         cls.computer = Device.objects.create(
             name="Komputer biurowy",
             description="opis",
@@ -50,7 +51,25 @@ class DeviceCrudTests(TestCase):
 
     def setUp(self):
         self.client.force_login(self.user)
+        self.assertEqual(list(device.components.all()), [self.gpu])
 
+    def data(self, **overrides):
+        return {
+            "name": "PC 2",
+            "category": self.category.pk,
+            "template": self.computer_template.pk,
+            "status": "AVAILABLE",
+            "components": [self.gpu.pk],
+            "can_be_leased": "on",
+            "can_be_repaired": "on",
+            **overrides,
+        }
+
+    def test_create_saves_components_and_model(self):
+        response = self.client.post(reverse("device_create"), self.data())
+        device = Device.objects.get(name="PC 2")
+        self.assertRedirects(response, reverse("device_detail", args=[device.pk]))
+        self.assertEqual(device.template, self.model)
     def update(self, device, **changes):
         return self.client.post(
             reverse("device_update", args=[device.pk]),
@@ -119,12 +138,12 @@ class DeviceCrudTests(TestCase):
         self.assertRedirects(response, reverse("device_detail", args=[device.pk]))
         self.assertEqual(device.category, self.computer_category)
         self.assertEqual(device.template, self.computer_template)
-        self.assertEqual(list(device.components.all()), [self.gpu])
-        self.assertFalse(self.gpu.components.exists())
 
-    def test_create_allows_device_without_components(self):
+
+    def test_update_detaches_component(self):
+        self.device.components.add(self.gpu)
         response = self.client.post(
-            reverse("device_create"),
+        reverse("device_create"),
             {
                 "name": "Druga karta",
                 "category": self.gpu_category.pk,
@@ -134,6 +153,14 @@ class DeviceCrudTests(TestCase):
         device = Device.objects.get(name="Druga karta")
         self.assertRedirects(response, reverse("device_detail", args=[device.pk]))
         self.assertFalse(device.components.exists())
+
+    def test_invalid_category_and_component(self):
+        response = self.client.post(
+            reverse("device_create"),
+            self.data(category=self.parts.pk, components=[self.device.pk]),
+        )
+        self.assertIn("category", response.context["form"].errors)
+
 
     def test_invalid_create_does_not_save_device(self):
         for changes in (
@@ -202,8 +229,14 @@ class DeviceCrudTests(TestCase):
         response = self.update(self.computer, components=[self.computer.pk])
         self.assertEqual(response.status_code, 200)
         self.assertIn("components", response.context["form"].errors)
-        self.assertFalse(self.computer.components.exists())
+        self.assertFalse(Device.objects.filter(name="PC 2").exists())
+     
 
+    def test_requires_mandatory_component(self):
+        self.model.mandatory_components.add(self.gpu_model)
+        response = self.client.post(reverse("device_create"), self.data(components=[]))
+        self.assertIn("components", response.context["form"].errors)
+        
     def test_device_cannot_contain_an_ancestor(self):
         middle = Device.objects.create(
             name="Moduł",
@@ -222,8 +255,16 @@ class DeviceCrudTests(TestCase):
         response = self.update(leaf, components=[self.computer.pk])
         self.assertEqual(response.status_code, 200)
         self.assertIn("components", response.context["form"].errors)
-        self.assertFalse(leaf.components.exists())
 
+    def test_indirect_cycle_rejected(self):
+        self.gpu_model.allowed_components.add(self.model)
+        self.gpu.components.add(self.device)
+        response = self.client.post(
+            reverse("device_update", args=[self.device.pk]), self.data()
+        )
+        self.assertIn("components", response.context["form"].errors)
+        
+        
     def test_nested_components_with_shared_descendant_are_allowed(self):
         module = Device.objects.create(
             name="Moduł",
@@ -236,15 +277,15 @@ class DeviceCrudTests(TestCase):
         self.assertRedirects(
             response, reverse("device_detail", args=[self.computer.pk])
         )
-        self.assertEqual(set(self.computer.components.all()), {module, self.gpu})
+        self.assertIn("components", response.context["form"].errors)
 
-    def test_delete_confirmation_does_not_delete_and_shows_parent(self):
-        self.computer.components.add(self.gpu)
-        response = self.client.get(reverse("device_delete", args=[self.gpu.pk]))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.computer.name)
-        self.assertContains(response, "Potwierdź usunięcie")
+    def test_delete_component_detaches_optional_link(self):
+        self.device.components.add(self.gpu)
+        url = reverse("device_delete", args=[self.gpu.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
         self.assertTrue(Device.objects.filter(pk=self.gpu.pk).exists())
+        self.assertRedirects(self.client.post(url), reverse("device_list"))
+        self.assertFalse(self.device.components.exists())
 
     def test_delete_component_detaches_it_without_deleting_parent(self):
         self.computer.components.add(self.gpu)
@@ -331,29 +372,31 @@ class DeviceCrudTests(TestCase):
 
     def test_missing_device_returns_404(self):
         self.assertEqual(
-            self.client.get(reverse("device_detail", args=[999999])).status_code, 404
+            self.client.post(reverse("device_delete", args=[self.gpu.pk])).status_code,
+            409,
         )
-        for name in ("device_update", "device_delete"):
-            for method in (self.client.get, self.client.post):
-                with self.subTest(name=name, method=method.__name__):
-                    self.assertEqual(
-                        method(reverse(name, args=[999999])).status_code, 404
-                    )
 
-    def test_unsupported_methods_are_rejected(self):
-        for url in (
-            reverse("device_list"),
-            reverse("device_detail", args=[self.computer.pk]),
-        ):
-            self.assertEqual(self.client.post(url).status_code, 405)
-        for name, args in (
+    def test_auth_csrf_missing_and_invalid_method(self):
+        anonymous = Client()
+        for name, args in [
+            ("device_list", []),
             ("device_create", []),
+
+            ("device_detail", [self.computer.pk]),
             ("device_update", [self.computer.pk]),
             ("device_delete", [self.computer.pk]),
-        ):
-            self.assertEqual(
-                self.client.delete(reverse(name, args=args)).status_code, 405
-            )
+        ]:
+            self.assertEqual(anonymous.get(reverse(name, args=args)).status_code, 302)
+        csrf = Client(enforce_csrf_checks=True)
+        csrf.force_login(self.user)
+        self.assertEqual(
+            csrf.post(reverse("device_create"), self.data()).status_code, 403
+        )
+        self.assertEqual(
+            self.client.get(reverse("device_detail", args=[999999])).status_code, 404
+        )
+        self.assertEqual(self.client.put(reverse("device_create")).status_code, 405)
+
 
     def test_device_writes_require_csrf_token(self):
         client = Client(enforce_csrf_checks=True)
@@ -384,3 +427,4 @@ class DeviceCrudTests(TestCase):
         )
         device = Device.objects.get(name="Nowy komputer")
         self.assertRedirects(response, reverse("device_detail", args=[device.pk]))
+

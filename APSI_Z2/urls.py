@@ -38,6 +38,23 @@ urlpatterns = [
     path("categories/add/", views.category_create, name="category_create"),
     path("categories/<int:pk>/edit/", views.category_update, name="category_update"),
     path("categories/<int:pk>/delete/", views.category_delete, name="category_delete"),
+    path("models/", views.template_list, name="template_list"),
+    path("models/add/", views.template_form, name="template_create"),
+    path("models/<int:pk>/", views.template_detail, name="template_detail"),
+    path("models/<int:pk>/edit/", views.template_form, name="template_update"),
+    path(
+        "models/<int:pk>/parameters/add/", views.parameter_form, name="parameter_create"
+    ),
+    path(
+        "models/<int:pk>/parameters/<int:parameter_pk>/edit/",
+        views.parameter_form,
+        name="parameter_update",
+    ),
+    path(
+        "models/<int:pk>/parameters/<int:parameter_pk>/delete/",
+        views.parameter_delete,
+        name="parameter_delete",
+    ),
     path("me/devices/", views.my_devices, name="my_devices"),
     path(
         "me/devices/<int:pk>/report/",
@@ -48,5 +65,5 @@ urlpatterns = [
     path("devices/add/", views.device_create, name="device_create"),
     path("devices/<int:pk>/", views.device_detail, name="device_detail"),
     path("devices/<int:pk>/edit/", views.device_update, name="device_update"),
-    path("devices/<int:pk>/delete/", views.device_delete, name="device_delete"),
+    path("devices/<int:pk>/delete/", views.device_delete, name="device_delete")
 ]

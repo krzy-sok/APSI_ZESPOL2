@@ -1,52 +1,11 @@
 {% extends 'layout.html' %}
-
 {% block title %}Urządzenia — Rejestr zasobów{% endblock %}
-
 {% block content %}
-<h1>Urządzenia</h1>
-<p><a href="{% url 'device_create' %}">Dodaj urządzenie</a></p>
-<form action="{% url 'device_list' %}" method="get" role="search" aria-label="Wyszukiwanie i filtrowanie urządzeń">
-    {{ filter_form.as_p }}
-    <button type="submit">Zastosuj</button>
-    <a href="{% url 'device_list' %}">Wyczyść filtry</a>
-</form>
-<p>Liczba wyników: {{ page_obj.paginator.count }}</p>
-{% if devices %}
-    <table>
-        <thead>
-            <tr>
-                <th scope="col">Nazwa</th>
-                <th scope="col">Kategoria</th>
-                <th scope="col">Komponenty</th>
-                <th scope="col">Operacje</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for device in devices %}
-                <tr>
-                    <td><a href="{% url 'device_detail' device.pk %}">{{ device.name }}</a></td>
-                    <td>{{ device.category.name }}</td>
-                    <td>
-                        {% for component in device.components.all %}
-                            <a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a>{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            Brak
-                        {% endfor %}
-                    </td>
-                    <td>
-                        <a href="{% url 'device_update' device.pk %}">Edytuj</a>
-                        <a href="{% url 'device_delete' device.pk %}">Usuń</a>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    {% if filters_active or filter_form.errors %}
-        <p>Brak urządzeń pasujących do podanych kryteriów.</p>
-    {% else %}
-        <p>Nie dodano jeszcze żadnych urządzeń.</p>
-    {% endif %}
-{% endif %}
+<div class="page-header"><div><h1>Urządzenia</h1><p>Przeglądaj urządzenia i ich komponenty.</p></div><a class="btn" href="{% url 'device_create' %}">+ Dodaj urządzenie</a></div>
+<form class="filters" action="{% url 'device_list' %}" method="get" role="search" aria-label="Filtrowanie urządzeń">{{ filter_form.as_p }}<div class="actions"><button type="submit">Zastosuj</button><a class="btn secondary" href="{% url 'device_list' %}">Wyczyść filtry</a></div></form>
+<p class="result-count">Liczba wyników: {{ page_obj.paginator.count }}</p>
+{% if devices %}<div class="table-wrap"><table><thead><tr><th scope="col">Nazwa</th><th scope="col">Kategoria</th><th scope="col">Model</th><th scope="col">Status</th><th scope="col">Komponenty</th><th scope="col">Operacje</th></tr></thead><tbody>
+{% for device in devices %}<tr><td><a href="{% url 'device_detail' device.pk %}">{{ device.name }}</a></td><td>{{ device.category.name }}</td><td><a href="{% url 'template_detail' device.template_id %}">{{ device.template.name }}</a></td><td><span class="tag">{{ device.get_status_display }}</span></td><td>{% for component in device.components.all %}<a href="{% url 'device_detail' component.pk %}">{{ component.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}Brak{% endfor %}</td><td><div class="actions"><a href="{% url 'device_update' device.pk %}">Edytuj</a><a class="danger-link" href="{% url 'device_delete' device.pk %}">Usuń</a></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">{% if filters_active or filter_form.errors %}Brak urządzeń pasujących do podanych kryteriów.{% else %}Nie dodano jeszcze żadnych urządzeń.{% endif %}</div>{% endif %}
 {% include 'includes/pagination.html' %}
 {% endblock %}

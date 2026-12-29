@@ -48,7 +48,8 @@ class ParameterType(models.TextChoices):
 class ParameterTemplate(models.Model):
     name = models.CharField()
     description = models.CharField()
-    unit = models.CharField()
+    unit = models.CharField(blank=True)
+    default_value = models.CharField(blank=True, default="")
     #  control
     parameter_type = models.CharField(
         choices=ParameterType.choices, default=ParameterType.NUMBER
@@ -71,7 +72,7 @@ class Parameter(models.Model):
     value = models.CharField()
 
     def __str__(self):
-        return f"{self.template}: {self.value}"
+        return f"{self.template.name}: {self.value}"
 
 
 class DeviceTemplate(models.Model):
